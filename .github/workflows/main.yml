@@ -82,24 +82,14 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Fix Kotlin Classpath Conflicts in App Gradle
+      - name: Force Unified Kotlin Version via gradle.properties
         run: |
-          APP_GRADLE="android/app/build.gradle"
-          if [ -f "$APP_GRADLE" ]; then
-            echo "Injecting resolution strategy into app/build.gradle..."
-            echo "" >> "$APP_GRADLE"
-            echo "configurations.all {" >> "$APP_GRADLE"
-            echo "    resolutionStrategy {" >> "$APP_GRADLE"
-            echo "        force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'"
-            echo "        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'"
-            echo "        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'"
-            echo "        eachDependency { details ->"
-            echo "            if (details.requested.group == 'org.jetbrains.kotlin') {"
-            echo "                details.useVersion '1.8.22'"
-            echo "            }"
-            echo "        }"
-            echo "    }"
-            echo "}" >> "$APP_GRADLE"
+          PROP_FILE="android/gradle.properties"
+          if [ -f "$PROP_FILE" ]; then
+            echo "Configuring Kotlin version in gradle.properties..."
+            echo "kotlinVersion=1.8.22" >> "$PROP_FILE"
+          else
+            echo "kotlinVersion=1.8.22" > "$PROP_FILE"
           fi
 
       - name: Build Debug APK with Gradle
