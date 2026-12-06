@@ -1,0 +1,3002 @@
+
+<!DOCTYPE html>
+<html lang="gu" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VISHNU AI — JGV AI Work Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME SYSTEM
+       ========================================================================== */
+    :root {
+      --font-sans: 'Inter', 'Noto Sans Gujarati', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #070b14;
+      --bg-surface: #0f1626;
+      --bg-surface-elevated: #162036;
+      --bg-glass: rgba(15, 22, 38, 0.85);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(139, 92, 246, 0.38);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-primary: #7c3aed;
+      --accent-secondary: #3b82f6;
+      --accent-gradient: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+      --accent-soft: rgba(124, 58, 237, 0.16);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+      --code-bg: #050811;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f8fafc;
+      --bg-glass: rgba(255, 255, 255, 0.9);
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(124, 58, 237, 0.35);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-primary: #6d28d9;
+      --accent-secondary: #2563eb;
+      --accent-gradient: linear-gradient(135deg, #6d28d9 0%, #2563eb 100%);
+      --accent-soft: rgba(109, 40, 217, 0.1);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow-card: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+      --code-bg: #0f172a;
+    }
+
+    /* ==========================================================================
+       RESET & BASE LAYOUT
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       APP SHELL (ANDROID-FIRST RESPONSIVE)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--bg-app);
+      position: relative;
+    }
+
+    /* Top App Bar */
+    .top-bar {
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent-gradient);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 17px;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px;
+      transition: transform var(--transition), border-color var(--transition), background var(--transition);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    /* Prototype Ribbon */
+    .prototype-banner {
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 6px 16px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-accent { background: var(--accent-soft); color: #a78bfa; border: 1px solid var(--border-strong); }
+    [data-theme="light"] .badge-accent { color: var(--accent-primary); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-neutral { background: var(--bg-surface-elevated); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+
+    /* Main Scroll Viewport */
+    .main-viewport {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px calc(88px + var(--safe-bottom));
+      scroll-behavior: smooth;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeSlide 200ms ease-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       CARDS, GRIDS & FORM ELEMENTS
+       ========================================================================== */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .card-hero {
+      background: linear-gradient(145deg, rgba(124, 58, 237, 0.18), rgba(37, 99, 235, 0.1)), var(--bg-surface);
+      border: 1px solid var(--border-strong);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .stat-tile {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 14px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform var(--transition), opacity var(--transition), background var(--transition);
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      color: var(--text-primary);
+      transition: border-color var(--transition);
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 38px;
+      padding: 7px 13px;
+      border-radius: var(--radius-full);
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip.active, .chip:hover {
+      border-color: var(--accent-primary);
+      background: var(--accent-soft);
+    }
+
+    /* ==========================================================================
+       CHAT INTERFACE
+       ========================================================================== */
+    .chat-layout {
+      display: flex;
+      flex-direction: column;
+      height: calc(100dvh - 175px - var(--safe-top) - var(--safe-bottom));
+      min-height: 420px;
+    }
+
+    .chat-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg-bubble {
+      max-width: 88%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: var(--accent-gradient);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-bottom-left-radius: 4px;
+      width: 100%;
+      max-width: 94%;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .chat-composer {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chat-composer textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      resize: none;
+      max-height: 120px;
+      min-height: 40px;
+      padding: 8px;
+      outline: none;
+    }
+
+    /* ==========================================================================
+       SAFE MARKDOWN & CODE BLOCKS
+       ========================================================================== */
+    .md-content h1, .md-content h2, .md-content h3 {
+      margin: 10px 0 6px;
+      font-weight: 700;
+    }
+    .md-content h1 { font-size: 17px; }
+    .md-content h2 { font-size: 15.5px; }
+    .md-content h3 { font-size: 14.5px; }
+    .md-content p { margin-bottom: 8px; }
+    .md-content ul, .md-content ol { padding-left: 20px; margin-bottom: 8px; }
+    .md-content li { margin-bottom: 4px; }
+    .md-content code {
+      font-family: var(--font-mono);
+      background: var(--bg-surface-elevated);
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 12.5px;
+    }
+    .md-content pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      margin: 8px 0;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .md-content pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    .md-content th, .md-content td {
+      border: 1px solid var(--border-subtle);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    /* ==========================================================================
+       VOICE PULSE ANIMATION
+       ========================================================================== */
+    .voice-orb {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: var(--accent-gradient);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      margin: 14px auto;
+      box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.55);
+      transition: transform 0.2s ease;
+    }
+
+    .voice-orb.listening {
+      animation: pulseOrb 1.5s infinite;
+    }
+
+    @keyframes pulseOrb {
+      0% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.65); transform: scale(1.03); }
+      70% { box-shadow: 0 0 0 22px rgba(124, 58, 237, 0); transform: scale(1); }
+      100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); transform: scale(1); }
+    }
+
+    /* ==========================================================================
+       BOTTOM NAVIGATION BAR
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 1120px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-subtle);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 40;
+    }
+
+    .nav-item {
+      min-height: 50px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      transition: color var(--transition), background var(--transition);
+    }
+
+    .nav-item.active {
+      color: #a78bfa;
+      background: var(--accent-soft);
+    }
+    [data-theme="light"] .nav-item.active {
+      color: var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       MODAL & TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: var(--shadow-card);
+    }
+
+    .toast-container {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      right: 16px;
+      left: 16px;
+      max-width: 420px;
+      margin: 0 auto;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      box-shadow: var(--shadow-card);
+      pointer-events: auto;
+      animation: fadeSlide 180ms ease-out;
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .text-muted { color: var(--text-secondary); font-size: 13px; }
+    .text-xs { font-size: 11.5px; color: var(--text-secondary); }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .flex-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">V</div>
+        <div class="brand-text">
+          <div class="brand-title">VISHNU AI</div>
+          <div class="brand-sub">JGV AI WORK ASSISTANT</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="headerRouteBadge" class="badge badge-accent">Smart Auto</span>
+        <button id="btnMoreMenu" class="icon-btn" aria-label="More Sections" title="Files, History & Settings">☰</button>
+        <button id="btnQuickTheme" class="icon-btn" aria-label="Toggle Theme" title="Toggle Theme">◐</button>
+      </div>
+    </header>
+
+    <!-- HONEST CAPABILITY BANNER -->
+    <div class="prototype-banner">
+      <span id="bannerModeText">Web Prototype • Preview Only for Device Actions</span>
+      <span id="bannerApiState" class="badge badge-warning">API Not Tested</span>
+    </div>
+
+    <!-- MAIN CONTENT VIEWPORT -->
+    <main class="main-viewport" id="mainViewport">
+      <!-- ==================== A. HOME DASHBOARD ==================== -->
+      <section id="view-home" class="view-section active" aria-labelledby="homeHeading">
+        <div class="card card-hero">
+          <div class="flex-between">
+            <div>
+              <h1 id="homeHeading" class="section-title" data-i18n="greeting">નમસ્તે, VISHNU AI માં સ્વાગત છે</h1>
+              <p id="liveDateTime" class="text-muted mt-2">--</p>
+            </div>
+            <span class="badge badge-accent">v1.0 APK Ready</span>
+          </div>
+          <div class="grid-2 mt-3">
+            <div class="stat-tile">
+              <div class="stat-label" data-i18n="statApi">AI કનેક્શન સ્થિતિ</div>
+              <div id="homeApiStatus" class="stat-value">Not Configured</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label" data-i18n="statModel">પસંદ કરેલ મોડેલ</div>
+              <div id="homeModelLabel" class="stat-value">gemini-2.5-flash</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label" data-i18n="statMic">માઇક્રોફોન પરવાનગી</div>
+              <div id="homeMicStatus" class="stat-value">Unavailable / Prompt</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label" data-i18n="statUsage">API વપરાશ / ભૂલ સ્થિતિ</div>
+              <div id="homeUsageStatus" class="stat-value">Unavailable (No Telemetry)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUICK MODULE LINKS -->
+        <div class="card">
+          <div class="card-title"><span data-i18n="quickModules">મુખ્ય મોડ્યુલ્સ</span></div>
+          <div class="grid-3">
+            <button class="btn btn-secondary" data-nav="chat" data-preset-route="ASSISTANT">💬 Assistant</button>
+            <button class="btn btn-secondary" data-nav="coder">💻 Coder Studio</button>
+            <button class="btn btn-secondary" data-nav="automation">⚡ Automation</button>
+          </div>
+        </div>
+
+        <!-- QUICK SAMPLE ROUTER PROMPTS -->
+        <div class="card">
+          <div class="card-title"><span data-i18n="quickPrompts">ઝડપી ટેસ્ટ પ્રોમ્પ્ટ્સ (Router Tests)</span></div>
+          <div class="chip-row" id="quickPromptChips">
+            <button class="chip" data-quick-prompt="મને ગુજરાતીમાં સૂર્યમંડળ સમજાવો.">🪐 સૂર્યમંડળ સમજાવો (Assistant)</button>
+            <button class="chip" data-quick-prompt="Create a responsive HTML login page with CSS.">🔐 HTML Login Page (Coder)</button>
+            <button class="chip" data-quick-prompt="Create a reminder task for tomorrow at 9 AM.">⏰ 9 AM Reminder (Automation)</button>
+            <button class="chip" data-quick-prompt="Debug this Python error and explain the fix: TypeError: unsupported operand type(s) for +: 'int' and 'str'">🐞 Python Debug (Coder)</button>
+            <button class="chip" data-quick-prompt="Translate this paragraph into Hindi: Technology helps us work smarter every day.">🌐 Hindi Translate (Assistant)</button>
+            <button class="chip" data-quick-prompt="Send this message to my Telegram group.">📨 Telegram Message (Automation)</button>
+          </div>
+        </div>
+
+        <!-- RECENT ITEMS SUMMARY -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span data-i18n="recentChats">તાજેતરની વાતચીત</span>
+              <button class="btn btn-sm btn-secondary" data-nav="chat">Open</button>
+            </div>
+            <div id="homeRecentChats" class="text-muted">કોઈ વાતચીત નથી.</div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <span data-i18n="recentProjects">તાજેતરના કોડ પ્રોજેક્ટ્સ</span>
+              <button class="btn btn-sm btn-secondary" data-nav="files">All Files</button>
+            </div>
+            <div id="homeRecentProjects" class="text-muted">કોઈ પ્રોજેક્ટ સેવ નથી.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="automationSummary">ઓટોમેશન ટાસ્ક સ્થિતિ</span>
+            <button class="btn btn-sm btn-secondary" data-nav="automation">Manage</button>
+          </div>
+          <div id="homeAutomationStatus" class="text-muted">0 સક્રિય ટાસ્ક (Preview Only)</div>
+        </div>
+      </section>
+
+      <!-- ==================== B. AI CHAT (ASSISTANT + ROUTER) ==================== -->
+      <section id="view-chat" class="view-section" aria-labelledby="chatHeading">
+        <div class="chat-layout">
+          <div class="chat-toolbar">
+            <div class="flex-gap">
+              <h2 id="chatHeading" class="section-title" style="font-size:16px;">AI Chat</h2>
+              <select id="chatSessionSelect" class="select" style="width:auto; padding:6px 10px; font-size:13px;" aria-label="Select Conversation"></select>
+              <button id="btnNewChat" class="btn btn-sm btn-secondary" title="New Conversation">+ New</button>
+              <button id="btnRenameChat" class="btn btn-sm btn-secondary" title="Rename Conversation">✎</button>
+            </div>
+            <div class="flex-gap">
+              <select id="routeOverrideSelect" class="select" style="width:auto; padding:6px 10px; font-size:13px;" aria-label="Route Mode">
+                <option value="AUTO">Route: Smart Auto</option>
+                <option value="ASSISTANT">Route: Assistant</option>
+                <option value="CODER">Route: Coder</option>
+                <option value="AUTOMATION">Route: Automation</option>
+              </select>
+              <button id="btnExportChat" class="btn btn-sm btn-secondary" title="Export TXT">Export</button>
+              <button id="btnClearChat" class="btn btn-sm btn-danger" title="Clear Chat">Clear</button>
+            </div>
+          </div>
+
+          <div id="chatMessages" class="chat-messages" role="log" aria-live="polite"></div>
+
+          <div class="chat-composer">
+            <button id="btnChatVoiceShortcut" class="icon-btn" title="Voice Input" aria-label="Go to Voice Assistant">🎙️</button>
+            <textarea id="chatInput" rows="1" placeholder="તમારો પ્રશ્ન, કોડ અથવા ટાસ્ક અહીં લખો..."></textarea>
+            <button id="btnStopChat" class="btn btn-sm btn-danger" style="display:none;">Stop</button>
+            <button id="btnSendChat" class="btn btn-sm btn-primary">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== C. VOICE ASSISTANT ==================== -->
+      <section id="view-voice" class="view-section" aria-labelledby="voiceHeading">
+        <div class="section-header">
+          <h2 id="voiceHeading" class="section-title">Voice Assistant</h2>
+          <span id="voiceSupportBadge" class="badge badge-neutral">Checking Browser Speech...</span>
+        </div>
+
+        <div class="card" style="text-align:center;">
+          <div class="field" style="max-width:260px; margin:0 auto 10px;">
+            <label for="voiceLangSelect">Voice Language (Speech-to-Text & TTS)</label>
+            <select id="voiceLangSelect" class="select">
+              <option value="gu-IN">ગુજરાતી (gu-IN)</option>
+              <option value="hi-IN">हिन्दी (hi-IN)</option>
+              <option value="en-US">English (en-US)</option>
+            </select>
+          </div>
+
+          <button id="btnVoiceOrb" class="voice-orb" aria-label="Start or Stop Listening">
+            <span style="font-size:32px;">🎙️</span>
+          </button>
+          <p id="voiceStatusText" class="text-muted">માઇક્રોફોન શરૂ કરવા બટન દબાવો (Explicit user start required).</p>
+
+          <div class="flex-gap mt-3" style="justify-content:center;">
+            <button id="btnStartListen" class="btn btn-primary btn-sm">Start Listening</button>
+            <button id="btnStopListen" class="btn btn-secondary btn-sm">Stop Listening</button>
+            <button id="btnStopSpeak" class="btn btn-danger btn-sm">Stop Speaking</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Editable Transcription (મોકલતા પહેલા સુધારો)</span></div>
+          <div class="field">
+            <textarea id="voiceTranscriptInput" class="textarea" placeholder="તમારો અવાજ અહીં ટેક્સ્ટ સ્વરૂપે દેખાશે. બ્રાઉઝર સપોર્ટ ન કરે તો અહીં ટાઈપ કરો..."></textarea>
+          </div>
+          <div class="flex-gap">
+            <button id="btnSendVoiceText" class="btn btn-primary">Send to AI & Speak Reply</button>
+            <button id="btnSpeakPreview" class="btn btn-secondary">🔊 Test TTS</button>
+          </div>
+          <div id="voiceReplyBox" class="stat-tile mt-3" style="display:none;">
+            <div class="stat-label">AI Voice Response</div>
+            <div id="voiceReplyText" class="md-content mt-2"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Android APK & Privacy Notice</span></div>
+          <p class="text-xs">
+            • આ વેબ પ્રોટોટાઇપ બ્રાઉઝરના Web Speech API નો ઉપયોગ કરે છે. બધા Android બ્રાઉઝરમાં ગુજરાતી STT/TTS ઉપલબ્ધ ન હોઈ શકે.<br />
+            • Capacitor APK માં <code>@capacitor-community/speech-recognition</code> અને <code>@capacitor-community/text-to-speech</code> પ્લગઇન દ્વારા નેટિવ Android સ્પીચ વાપરી શકાય.<br />
+            • બેકગ્રાઉન્ડમાં સતત રેકોર્ડિંગ કરવામાં આવતું નથી.
+          </p>
+        </div>
+      </section>
+
+      <!-- ==================== D. CODER STUDIO ==================== -->
+      <section id="view-coder" class="view-section" aria-labelledby="coderHeading">
+        <div class="section-header">
+          <h2 id="coderHeading" class="section-title">Coder Studio</h2>
+          <span class="badge badge-warning">Static Generation Only • No Auto-Exec</span>
+        </div>
+
+        <div class="card">
+          <div class="grid-2">
+            <div class="field">
+              <label for="coderProjectName">Project Name</label>
+              <input id="coderProjectName" class="input" type="text" value="vishnu-module" placeholder="e.g. login-ui" />
+            </div>
+            <div class="field">
+              <label for="coderFileName">File Name</label>
+              <input id="coderFileName" class="input" type="text" value="index.html" placeholder="e.g. app.py" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="coderLangSelect">Programming Language</label>
+            <select id="coderLangSelect" class="select">
+              <option value="HTML">HTML</option>
+              <option value="CSS">CSS</option>
+              <option value="JavaScript">JavaScript</option>
+              <option value="TypeScript">TypeScript</option>
+              <option value="Python">Python</option>
+              <option value="Java">Java</option>
+              <option value="Kotlin">Kotlin</option>
+              <option value="C">C</option>
+              <option value="C++">C++</option>
+              <option value="C#">C#</option>
+              <option value="PHP">PHP</option>
+              <option value="SQL">SQL</option>
+              <option value="JSON">JSON</option>
+              <option value="XML">XML</option>
+              <option value="Bash">Bash</option>
+              <option value="MQL4">MQL4</option>
+              <option value="MQL5">MQL5</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="coderPromptInput">Prompt or Existing Code (કોડ લખવા, સમજવા કે ડીબગ કરવા માટે)</label>
+            <textarea id="coderPromptInput" class="textarea" placeholder="દા.ત. Create a responsive HTML login page with CSS અથવા તમારો કોડ અહીં પેસ્ટ કરો..."></textarea>
+          </div>
+
+          <div class="chip-row">
+            <button class="btn btn-primary btn-sm" data-coder-action="generate">⚡ Generate Code</button>
+            <button class="btn btn-secondary btn-sm" data-coder-action="explain">📖 Explain</button>
+            <button class="btn btn-secondary btn-sm" data-coder-action="debug">🐞 Debug</button>
+            <button class="btn btn-secondary btn-sm" data-coder-action="review">🔍 Review</button>
+            <button class="btn btn-secondary btn-sm" data-coder-action="refactor">🛠️ Refactor</button>
+            <button class="btn btn-secondary btn-sm" data-coder-action="tests">🧪 Test Cases</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Generated Output <span class="badge badge-neutral">Not Executed / Unverified</span></span>
+            <div class="flex-gap">
+              <button id="btnCopyCode" class="btn btn-sm btn-secondary">Copy</button>
+              <button id="btnDownloadCode" class="btn btn-sm btn-secondary">Download</button>
+              <button id="btnSaveCodeProject" class="btn btn-sm btn-primary">Save Locally</button>
+            </div>
+          </div>
+          <div id="coderOutputContainer" class="md-content">
+            <p class="text-muted">કોડ જનરેટ કરવા ઉપરના બટનનો ઉપયોગ કરો. સુરક્ષા માટે જનરેટ થયેલ કોડ આપમેળે રન થતો નથી.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== E. AUTOMATION CENTER ==================== -->
+      <section id="view-automation" class="view-section" aria-labelledby="autoHeading">
+        <div class="section-header">
+          <h2 id="autoHeading" class="section-title">Automation Center</h2>
+          <span class="badge badge-warning">Preview Only in Web Mode</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Create User-Approved Workflow</span></div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="autoTitleInput">Task Title</label>
+              <input id="autoTitleInput" class="input" type="text" placeholder="દા.ત. સવારે 9 વાગ્યે રિમાઇન્ડર" />
+            </div>
+            <div class="field">
+              <label for="autoTriggerSelect">Trigger Type</label>
+              <select id="autoTriggerSelect" class="select">
+                <option value="manual">Manual (મેન્યુઅલ)</option>
+                <option value="scheduled">Scheduled (સમય આધારિત - Android Plugin Req.)</option>
+                <option value="integration">Integration-Based (API/Webhook Req.)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="autoDescInput">Description & Steps</label>
+            <textarea id="autoDescInput" class="textarea" placeholder="ટાસ્કની વિગતો અને પગલાં લખો..."></textarea>
+          </div>
+          <div class="flex-gap">
+            <button id="btnCreateAutoTask" class="btn btn-primary">Create Task Plan</button>
+            <button id="btnAiDraftWorkflow" class="btn btn-secondary">✨ AI Draft Steps</button>
+          </div>
+        </div>
+
+        <!-- INTEGRATION PERMISSIONS STATUS -->
+        <div class="card">
+          <div class="card-title"><span>Connected Services & Android Permissions</span></div>
+          <div class="grid-2">
+            <div class="stat-tile">
+              <div class="flex-between">
+                <strong>Local Notifications</strong>
+                <span id="permNotifBadge" class="badge badge-warning">Browser Only</span>
+              </div>
+              <p class="text-xs mt-2">Android APK માં <code>@capacitor/local-notifications</code> અને <code>POST_NOTIFICATIONS</code> પરવાનગી જરૂરી.</p>
+              <button id="btnRequestBrowserNotif" class="btn btn-sm btn-secondary mt-2">Request Browser Permission</button>
+            </div>
+            <div class="stat-tile">
+              <div class="flex-between">
+                <strong>Telegram / External Webhook</strong>
+                <span id="permTelegramBadge" class="badge badge-danger">Not Configured</span>
+              </div>
+              <p class="text-xs mt-2">બાહ્ય મેસેજ મોકલવા માટે સુરક્ષિત બેકએન્ડ અને યુઝર કન્ફર્મેશન ફરજિયાત છે.</p>
+              <button id="btnConfigureTelegram" class="btn btn-sm btn-secondary mt-2">Configure Webhook</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TASK LIST -->
+        <div class="card">
+          <div class="card-title"><span>Workflow Tasks</span></div>
+          <div id="automationTaskList" class="text-muted">હજુ સુધી કોઈ ઓટોમેશન ટાસ્ક બનાવ્યો નથી.</div>
+        </div>
+
+        <!-- EXECUTION HISTORY -->
+        <div class="card">
+          <div class="card-title"><span>Audit & Execution History</span></div>
+          <div id="automationHistoryList" class="text-muted">કોઈ હિસ્ટ્રી ઉપલબ્ધ નથી.</div>
+        </div>
+      </section>
+
+      <!-- ==================== F. FILES & PROJECTS ==================== -->
+      <section id="view-files" class="view-section" aria-labelledby="filesHeading">
+        <div class="section-header">
+          <h2 id="filesHeading" class="section-title">Files & Projects</h2>
+          <div class="flex-gap">
+            <button id="btnExportAllJson" class="btn btn-sm btn-secondary">Export JSON</button>
+            <label class="btn btn-sm btn-secondary" style="cursor:pointer;">
+              Import JSON
+              <input id="inputImportJson" type="file" accept="application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between">
+            <div>
+              <strong>Browser Storage Status</strong>
+              <p id="storageStatusText" class="text-xs mt-2">Checking IndexedDB & LocalStorage...</p>
+            </div>
+            <span id="storageBadge" class="badge badge-success">Active</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Saved Code Projects</span></div>
+          <div id="savedProjectsList" class="text-muted">કોઈ સેવ કરેલ પ્રોજેક્ટ નથી.</div>
+        </div>
+      </section>
+
+      <!-- ==================== G. ACTIVITY HISTORY ==================== -->
+      <section id="view-history" class="view-section" aria-labelledby="historyHeading">
+        <div class="section-header">
+          <h2 id="historyHeading" class="section-title">Activity History</h2>
+          <button id="btnClearActivityLog" class="btn btn-sm btn-danger">Clear Log</button>
+        </div>
+        <div class="card">
+          <div id="activityLogList" class="text-muted">કોઈ પ્રવૃત્તિ નોંધાયેલ નથી.</div>
+        </div>
+      </section>
+
+      <!-- ==================== H. SETTINGS & PERSONALIZATION ==================== -->
+      <section id="view-settings" class="view-section" aria-labelledby="settingsHeading">
+        <div class="section-header">
+          <h2 id="settingsHeading" class="section-title">Settings</h2>
+          <span class="badge badge-accent">VISHNU AI v1.0</span>
+        </div>
+
+        <!-- GEMINI API CONFIGURATION -->
+        <div class="card card-hero">
+          <div class="card-title">
+            <span>Gemini API Configuration</span>
+            <span class="badge badge-danger">DEVELOPMENT / TESTING ONLY</span>
+          </div>
+          <p class="text-xs" style="margin-bottom:10px;">
+            ⚠️ સુરક્ષા ચેતવણી: બ્રાઉઝર કે APK માં સીધી મૂકેલી API Key એક્સટ્રેક્ટ થઈ શકે છે. પ્રોડક્શન માટે સર્વર-સાઇડ પ્રોક્સી (Backend URL) વાપરો. ક્યારેય સર્વિસ-એકાઉન્ટ પ્રાઇવેટ કી પેસ્ટ કરશો નહીં.
+          </p>
+
+          <div class="field">
+            <label for="settingApiKey">Gemini API Key (Masked in UI • Stored locally only if enabled)</label>
+            <div class="flex-gap">
+              <input id="settingApiKey" class="input" type="password" autocomplete="off" placeholder="AIzaSy... (Enter development key)" style="flex:1;" />
+              <button id="btnToggleKeyMask" class="btn btn-secondary btn-sm" type="button">Show</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input id="settingPersistKey" type="checkbox" />
+              <span>Save development API key in browser localStorage (Optional)</span>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="settingBaseUrl">API Base URL (or Production Proxy URL)</label>
+              <input id="settingBaseUrl" class="input" type="text" value="https://generativelanguage.googleapis.com/v1beta" />
+            </div>
+            <div class="field">
+              <label for="settingModelSelect">Gemini Model</label>
+              <select id="settingModelSelect" class="select">
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Default Fast)</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro (Reasoning & Coding)</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex-gap">
+            <button id="btnSaveApiSettings" class="btn btn-primary btn-sm">Save Configuration</button>
+            <button id="btnTestApi" class="btn btn-secondary btn-sm">Test API Connection</button>
+            <button id="btnFetchModels" class="btn btn-secondary btn-sm">Refresh Supported Models</button>
+          </div>
+          <p id="apiTestResultText" class="text-xs mt-2"></p>
+        </div>
+
+        <!-- PREFERENCES -->
+        <div class="card">
+          <div class="card-title"><span>Personalization & Preferences</span></div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="settingLang">Interface Language</label>
+              <select id="settingLang" class="select">
+                <option value="gu">ગુજરાતી (Gujarati)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="settingTheme">Theme</label>
+              <select id="settingTheme" class="select">
+                <option value="dark">Dark (Deep Navy)</option>
+                <option value="light">Light (Clean Neutral)</option>
+                <option value="system">System Default</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="settingDefaultRoute">Default Request Route</label>
+              <select id="settingDefaultRoute" class="select">
+                <option value="AUTO">Smart Auto</option>
+                <option value="ASSISTANT">Assistant</option>
+                <option value="CODER">Coder</option>
+                <option value="AUTOMATION">Automation</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="settingResponseStyle">Response Length Style</label>
+              <select id="settingResponseStyle" class="select">
+                <option value="concise">Concise (ટૂંકું)</option>
+                <option value="balanced" selected>Balanced (સંતુલિત)</option>
+                <option value="detailed">Detailed (વિગતવાર)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input id="settingAutoTts" type="checkbox" />
+              <span>Automatically speak AI replies in Voice Assistant mode</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- DATA & PRIVACY -->
+        <div class="card">
+          <div class="card-title"><span>Privacy, Permissions & Data Control</span></div>
+          <p class="text-xs">
+            • VISHNU AI કોઈપણ થર્ડ-પાર્ટી એનાલિટિક્સ સર્વર પર તમારી વાતચીત મોકલતું નથી.<br />
+            • બ્રાઉઝર સ્ટોરેજ (IndexedDB / localStorage) ઓપરેટિંગ સિસ્ટમ અથવા બ્રાઉઝર દ્વારા સાફ થઈ શકે છે. મહત્વપૂર્ણ ડેટા JSON તરીકે એક્સપોર્ટ કરો.<br />
+            • Android APK માં Accessibility Service, Device Admin, SMS, Contacts કે Call Logs ની બિનજરૂરી પરવાનગી માંગવામાં આવતી નથી.
+          </p>
+          <div class="flex-gap mt-3">
+            <button id="btnSettingsExport" class="btn btn-secondary btn-sm">Export All Data (JSON)</button>
+            <button id="btnClearAllData" class="btn btn-danger btn-sm">Clear All Local Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR (5 PRIMARY TABS FOR ONE-HANDED USE) -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button class="nav-item active" data-nav="home">
+        <span>🏠</span>
+        <span data-i18n="navHome">Home</span>
+      </button>
+      <button class="nav-item" data-nav="chat">
+        <span>💬</span>
+        <span data-i18n="navChat">Chat</span>
+      </button>
+      <button class="nav-item" data-nav="voice">
+        <span>🎙️</span>
+        <span data-i18n="navVoice">Voice</span>
+      </button>
+      <button class="nav-item" data-nav="coder">
+        <span>💻</span>
+        <span data-i18n="navCoder">Coder</span>
+      </button>
+      <button class="nav-item" data-nav="automation">
+        <span>⚡</span>
+        <span data-i18n="navAuto">Auto</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MORE SECTIONS DRAWER MODAL -->
+  <div id="moreDrawerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="modal-card">
+      <div class="flex-between">
+        <h3 id="drawerTitle" class="section-title" style="font-size:16px;">VISHNU AI — Navigation</h3>
+        <button id="btnCloseDrawer" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="drawer-grid">
+        <button class="btn btn-secondary" data-nav="home">🏠 Home Dashboard</button>
+        <button class="btn btn-secondary" data-nav="chat">💬 AI Chat</button>
+        <button class="btn btn-secondary" data-nav="voice">🎙️ Voice Assistant</button>
+        <button class="btn btn-secondary" data-nav="coder">💻 Coder Studio</button>
+        <button class="btn btn-secondary" data-nav="automation">⚡ Automation</button>
+        <button class="btn btn-secondary" data-nav="files">📁 Files & Projects</button>
+        <button class="btn btn-secondary" data-nav="history">🕒 Activity History</button>
+        <button class="btn btn-secondary" data-nav="settings">⚙️ Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION / INPUT MODAL -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 id="confirmTitle" class="section-title" style="font-size:16px;">Confirm Action</h3>
+      <p id="confirmBody" class="text-muted mt-2"></p>
+      <div id="confirmInputWrap" class="field mt-3" style="display:none;">
+        <input id="confirmInputField" class="input" type="text" />
+      </div>
+      <div class="flex-gap mt-3" style="justify-content:flex-end;">
+        <button id="btnConfirmCancel" class="btn btn-secondary btn-sm">Cancel</button>
+        <button id="btnConfirmOk" class="btn btn-primary btn-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       MODULE 1: I18N DICTIONARY (GUJARATI-FIRST + HINDI + ENGLISH)
+       ========================================================================== */
+    const I18N = {
+      gu: {
+        greeting: "નમસ્તે, VISHNU AI માં સ્વાગત છે",
+        statApi: "AI કનેક્શન સ્થિતિ",
+        statModel: "પસંદ કરેલ મોડેલ",
+        statMic: "માઇક્રોફોન પરવાનગી",
+        statUsage: "API વપરાશ / ભૂલ સ્થિતિ",
+        quickModules: "મુખ્ય મોડ્યુલ્સ",
+        quickPrompts: "ઝડપી ટેસ્ટ પ્રોમ્પ્ટ્સ (Router Tests)",
+        recentChats: "તાજેતરની વાતચીત",
+        recentProjects: "તાજેતરના કોડ પ્રોજેક્ટ્સ",
+        automationSummary: "ઓટોમેશન ટાસ્ક સ્થિતિ",
+        navHome: "હોમ",
+        navChat: "ચેટ",
+        navVoice: "વોઇસ",
+        navCoder: "કોડર",
+        navAuto: "ઓટોમેશન"
+      },
+      hi: {
+        greeting: "नमस्ते, VISHNU AI में आपका स्वागत है",
+        statApi: "AI कनेक्शन स्थिति",
+        statModel: "चयनित मॉडल",
+        statMic: "माइक्रोफ़ोन अनुमति",
+        statUsage: "API उपयोग / त्रुटि स्थिति",
+        quickModules: "मुख्य मॉड्यूल",
+        quickPrompts: "त्वरित परीक्षण प्रॉम्प्ट (Router Tests)",
+        recentChats: "हाल की बातचीत",
+        recentProjects: "हाल के कोड प्रोजेक्ट्स",
+        automationSummary: "ऑटोमेशन कार्य स्थिति",
+        navHome: "होम",
+        navChat: "चैट",
+        navVoice: "वॉइस",
+        navCoder: "कोडर",
+        navAuto: "ऑटो"
+      },
+      en: {
+        greeting: "Welcome to VISHNU AI",
+        statApi: "AI Connection Status",
+        statModel: "Configured Model",
+        statMic: "Microphone Permission",
+        statUsage: "Usage / API Error Status",
+        quickModules: "Core Modules",
+        quickPrompts: "Quick Router Test Prompts",
+        recentChats: "Recent Conversations",
+        recentProjects: "Recent Code Projects",
+        automationSummary: "Automation Task Status",
+        navHome: "Home",
+        navChat: "Chat",
+        navVoice: "Voice",
+        navCoder: "Coder",
+        navAuto: "Auto"
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 2: SECURITY & SAFE RENDERING UTILITIES
+       ========================================================================== */
+    const SecurityUtils = {
+      escapeHtml(str) {
+        if (typeof str !== "string") return "";
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      },
+
+      renderSafeMarkdown(rawText) {
+        const text = String(rawText || "");
+        const codeBlocks = [];
+        // Extract fenced code blocks first so inner HTML is safely escaped
+        let processed = text.replace(/```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+          const idx = codeBlocks.length;
+          const safeLang = this.escapeHtml(lang || "code");
+          const safeCode = this.escapeHtml(code.trimEnd());
+          codeBlocks.push(`<pre><div class="text-xs" style="color:#94a3b8;margin-bottom:6px;">${safeLang}</div><code>${safeCode}</code></pre>`);
+          return `__CODE_BLOCK_${idx}__`;
+        });
+
+        // Escape remaining text completely
+        processed = this.escapeHtml(processed);
+
+        // Inline code
+        processed = processed.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+        // Bold & italic
+        processed = processed.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        processed = processed.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        // Headings
+        processed = processed.replace(/^### (.+)$/gm, "<h3>$1</h3>");
+        processed = processed.replace(/^## (.+)$/gm, "<h2>$1</h2>");
+        processed = processed.replace(/^# (.+)$/gm, "<h1>$1</h1>");
+        // Unordered lists
+        processed = processed.replace(/^(?:- |\* )(.+)$/gm, "<li>$1</li>");
+        processed = processed.replace(/(<li>[\s\S]*?<\/li>)/g, "<ul>$1</ul>");
+        // Paragraphs / line breaks
+        processed = processed
+          .split(/\n{2,}/)
+          .map(block => {
+            if (block.startsWith("<h") || block.startsWith("<ul") || block.startsWith("__CODE_BLOCK_")) {
+              return block;
+            }
+            return `<p>${block.replace(/\n/g, "<br />")}</p>`;
+          })
+          .join("");
+
+        // Restore safe code blocks
+        codeBlocks.forEach((html, idx) => {
+          processed = processed.replace(`__CODE_BLOCK_${idx}__`, html);
+        });
+
+        return processed;
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 3: STORAGE SERVICE (INDEXEDDB + LOCALSTORAGE FALLBACK)
+       ========================================================================== */
+    const StorageService = {
+      dbName: "VishnuAIDB",
+      dbVersion: 1,
+      db: null,
+      available: true,
+
+      async init() {
+        if (!("indexedDB" in window)) {
+          this.available = false;
+          return false;
+        }
+        return new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(this.dbName, this.dbVersion);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains("appData")) {
+                db.createObjectStore("appData", { keyPath: "key" });
+              }
+            };
+            req.onsuccess = (e) => {
+              this.db = e.target.result;
+              this.available = true;
+              resolve(true);
+            };
+            req.onerror = () => {
+              this.available = false;
+              resolve(false);
+            };
+          } catch {
+            this.available = false;
+            resolve(false);
+          }
+        });
+      },
+
+      async saveData(key, value) {
+        try {
+          if (this.db) {
+            return await new Promise((resolve) => {
+              const tx = this.db.transaction("appData", "readwrite");
+              tx.objectStore("appData").put({ key, value });
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            });
+          }
+          localStorage.setItem("vishnu_" + key, JSON.stringify(value));
+          return true;
+        } catch {
+          return false;
+        }
+      },
+
+      async loadData(key, fallback) {
+        try {
+          if (this.db) {
+            return await new Promise((resolve) => {
+              const tx = this.db.transaction("appData", "readonly");
+              const req = tx.objectStore("appData").get(key);
+              req.onsuccess = () => resolve(req.result ? req.result.value : fallback);
+              req.onerror = () => resolve(fallback);
+            });
+          }
+          const raw = localStorage.getItem("vishnu_" + key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      },
+
+      saveSetting(key, value) {
+        try {
+          localStorage.setItem("vishnu_set_" + key, JSON.stringify(value));
+        } catch {
+          // Graceful ignore if storage quota exceeded
+        }
+      },
+
+      loadSetting(key, fallback) {
+        try {
+          const raw = localStorage.getItem("vishnu_set_" + key);
+          return raw !== null ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      },
+
+      async clearAll() {
+        try {
+          Object.keys(localStorage)
+            .filter(k => k.startsWith("vishnu_"))
+            .forEach(k => localStorage.removeItem(k));
+          if (this.db) {
+            await new Promise((resolve) => {
+              const tx = this.db.transaction("appData", "readwrite");
+              tx.objectStore("appData").clear();
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            });
+          }
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 4: CENTRAL APPLICATION STATE
+       ========================================================================== */
+    const AppState = {
+      activeView: "home",
+      settings: {
+        apiKey: "",
+        persistKey: false,
+        baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+        model: "gemini-2.5-flash",
+        language: "gu",
+        theme: "dark",
+        defaultRoute: "AUTO",
+        responseStyle: "balanced",
+        autoTts: false,
+        telegramWebhookUrl: ""
+      },
+      apiStatus: {
+        connected: false,
+        label: "Not Configured",
+        lastError: "None"
+      },
+      sessions: [],
+      activeSessionId: null,
+      projects: [],
+      automations: [],
+      automationHistory: [],
+      activityLog: [],
+      currentAbortController: null,
+      lastCoderOutput: ""
+    };
+
+    /* ==========================================================================
+       MODULE 5: GEMINI API SERVICE (ISOLATED, NO SECRET LOGGING)
+       ========================================================================== */
+    const GeminiService = {
+      validateConfig() {
+        const key = (AppState.settings.apiKey || "").trim();
+        const url = (AppState.settings.baseUrl || "").trim();
+        if (!url) {
+          return { ok: false, message: "API Base URL ખાલી છે. Settings માં URL તપાસો." };
+        }
+        // Allow proxy URL without client key if user uses custom backend
+        const isOfficialGoogle = url.includes("generativelanguage.googleapis.com");
+        if (isOfficialGoogle && !key) {
+          return {
+            ok: false,
+            message: "Gemini API Key સેટ નથી. Settings માં તમારી Development API Key ઉમેરો."
+          };
+        }
+        return { ok: true };
+      },
+
+      async fetchWithTimeoutAndRetry(url, options, retries = 2, timeoutMs = 25000) {
+        let attempt = 0;
+        while (attempt <= retries) {
+          const controller = new AbortController();
+          AppState.currentAbortController = controller;
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+          try {
+            const response = await fetch(url, {
+              ...options,
+              signal: controller.signal
+            });
+            clearTimeout(timer);
+
+            if (response.status === 429 && attempt < retries) {
+              attempt++;
+              await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+              continue;
+            }
+            return response;
+          } catch (err) {
+            clearTimeout(timer);
+            if (err.name === "AbortError") {
+              throw new Error("વિનંતી રદ થઈ અથવા સમયમર્યાદા (Timeout) પૂરી થઈ.");
+            }
+            if (attempt < retries) {
+              attempt++;
+              await new Promise(r => setTimeout(r, 1000 * attempt));
+              continue;
+            }
+            throw new Error("નેટવર્ક કનેક્શન નિષ્ફળ ગયું. ઇન્ટરનેટ તપાસો.");
+          } finally {
+            AppState.currentAbortController = null;
+          }
+        }
+      },
+
+      mapHttpError(status, detail) {
+        if (status === 400) return `અમાન્ય વિનંતી અથવા API Key ભૂલ (400). ${detail || ""}`;
+        if (status === 401 || status === 403) return "API Key અમાન્ય છે અથવા પરવાનગી નથી (401/403).";
+        if (status === 404) return "પસંદ કરેલ Gemini મોડેલ ઉપલબ્ધ નથી (404). Settings માં મોડેલ બદલો.";
+        if (status === 429) return "API ક્વોટા અથવા રેટ લિમિટ પૂરી થઈ ગઈ છે (429). થોડીવાર પછી પ્રયાસ કરો.";
+        if (status >= 500) return `Gemini સર્વર અસ્થાયી રૂપે અનુપલબ્ધ છે (${status}).`;
+        return `API ભૂલ (${status}): ${detail || "અજ્ઞાત ભૂલ"}`;
+      },
+
+      async generateContent({ contents, systemInstruction, maxOutputTokens = 2048 }) {
+        const check = this.validateConfig();
+        if (!check.ok) {
+          AppState.apiStatus = { connected: false, label: "Key Required", lastError: check.message };
+          UIController.updateDashboardStatus();
+          throw new Error(check.message);
+        }
+
+        const baseUrl = AppState.settings.baseUrl.replace(/\/+$/, "");
+        const model = encodeURIComponent(AppState.settings.model);
+        const key = encodeURIComponent(AppState.settings.apiKey.trim());
+        const endpoint = key
+          ? `${baseUrl}/models/${model}:generateContent?key=${key}`
+          : `${baseUrl}/models/${model}:generateContent`;
+
+        const payload = {
+          contents,
+          generationConfig: {
+            temperature: 0.6,
+            maxOutputTokens
+          }
+        };
+
+        if (systemInstruction) {
+          payload.systemInstruction = {
+            parts: [{ text: systemInstruction }]
+          };
+        }
+
+        const response = await this.fetchWithTimeoutAndRetry(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          let errDetail = "";
+          try {
+            const errJson = await response.json();
+            errDetail = errJson?.error?.message || "";
+          } catch {
+            // Ignore parse error
+          }
+          const friendly = this.mapHttpError(response.status, errDetail);
+          AppState.apiStatus = { connected: false, label: `Error ${response.status}`, lastError: friendly };
+          UIController.updateDashboardStatus();
+          throw new Error(friendly);
+        }
+
+        const data = await response.json();
+        const text = data?.candidates?.[0]?.content?.parts
+          ?.map(p => p.text || "")
+          .join("")
+          .trim();
+
+        if (!text) {
+          throw new Error("API તરફથી ખાલી જવાબ મળ્યો. કૃપા કરીને ફરી પ્રયાસ કરો.");
+        }
+
+        AppState.apiStatus = { connected: true, label: "Connected", lastError: "None" };
+        UIController.updateDashboardStatus();
+        return text;
+      },
+
+      async testConnection() {
+        const reply = await this.generateContent({
+          contents: [{ role: "user", parts: [{ text: "Reply with exactly: OK" }] }],
+          maxOutputTokens: 20
+        });
+        return reply;
+      },
+
+      async listSupportedModels() {
+        const check = this.validateConfig();
+        if (!check.ok) throw new Error(check.message);
+        const baseUrl = AppState.settings.baseUrl.replace(/\/+$/, "");
+        const key = encodeURIComponent(AppState.settings.apiKey.trim());
+        const url = key ? `${baseUrl}/models?key=${key}` : `${baseUrl}/models`;
+        const res = await this.fetchWithTimeoutAndRetry(url, { method: "GET" }, 1, 15000);
+        if (!res.ok) throw new Error(this.mapHttpError(res.status, ""));
+        const json = await res.json();
+        const models = (json.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map(m => m.name.replace(/^models\//, ""));
+        return models;
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 6: INTELLIGENT REQUEST ROUTER (DETERMINISTIC + AI CLASSIFICATION)
+       ========================================================================== */
+    const RequestRouter = {
+      classifyDeterministic(prompt) {
+        const text = (prompt || "").trim().toLowerCase();
+        if (!text) return { route: "ASSISTANT", confidence: "low", ambiguous: true };
+
+        // Automation / workflow / reminder / external messaging keywords
+        const autoPatterns = [
+          /\b(remind|reminder|schedule|alarm|workflow|automate|automation|trigger|webhook)\b/,
+          /\b(send|post|forward)\b.*\b(telegram|whatsapp|email|sms|message|group)\b/,
+          /(રિમાઇન્ડર|યાદ અપાવ|ઓટોમેશન|મોકલો|ટેલિગ્રામ|શેડ્યૂલ)/,
+          /(रिमाइंडर|याद दिला|ऑटोमेशन|भेजो|टेलीग्राम)/
+        ];
+        if (autoPatterns.some(rx => rx.test(text))) {
+          return { route: "AUTOMATION", confidence: "high", ambiguous: false };
+        }
+
+        // Coder keywords
+        const coderPatterns = [
+          /\b(code|html|css|javascript|typescript|python|java|kotlin|sql|php|c\+\+|mql4|mql5|bash|json|xml)\b/,
+          /\b(debug|error|exception|traceback|syntax|refactor|function|class|api|regex|unit test|script|login page)\b/,
+          /```/,
+          /(કોડ|ડીબગ|પ્રોગ્રામ|એરર|સ્ક્રિપ્ટ)/,
+          /(कोड|डिबग|प्रोग्राम|त्रुटि|स्क्रिप्ट)/
+        ];
+        if (coderPatterns.some(rx => rx.test(text))) {
+          return { route: "CODER", confidence: "high", ambiguous: false };
+        }
+
+        // Ambiguous very short single-word requests
+        if (text.split(/\s+/).length === 1 && text.length < 5 && !["hi", "hello", "હેલો", "નમસ્તે"].includes(text)) {
+          return { route: "ASSISTANT", confidence: "low", ambiguous: true };
+        }
+
+        return { route: "ASSISTANT", confidence: "high", ambiguous: false };
+      },
+
+      async resolveRoute(prompt, manualOverride) {
+        if (manualOverride && manualOverride !== "AUTO") {
+          return { route: manualOverride, source: "Manual Override", ambiguous: false };
+        }
+
+        const ruleResult = this.classifyDeterministic(prompt);
+        if (ruleResult.ambiguous) {
+          return { route: "ASSISTANT", source: "Clarification Needed", ambiguous: true };
+        }
+
+        // If API is configured, optionally refine classification via lightweight prompt
+        if (GeminiService.validateConfig().ok && ruleResult.confidence !== "high") {
+          try {
+            const cls = await GeminiService.generateContent({
+              contents: [{
+                role: "user",
+                parts: [{
+                  text: `Classify this user request into exactly one word: ASSISTANT, CODER, or AUTOMATION.\nRequest: ${prompt}`
+                }]
+              }],
+              maxOutputTokens: 10
+            });
+            const upper = cls.toUpperCase();
+            if (upper.includes("CODER")) return { route: "CODER", source: "Smart Auto (AI)", ambiguous: false };
+            if (upper.includes("AUTOMATION")) return { route: "AUTOMATION", source: "Smart Auto (AI)", ambiguous: false };
+            return { route: "ASSISTANT", source: "Smart Auto (AI)", ambiguous: false };
+          } catch {
+            // Fallback cleanly to deterministic rule
+          }
+        }
+
+        return { route: ruleResult.route, source: "Smart Auto (Rule)", ambiguous: false };
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 7: ASSISTANT, CODER & AUTOMATION DOMAIN MODULES
+       ========================================================================== */
+    const AssistantModule = {
+      buildSystemPrompt(route) {
+        const langMap = {
+          gu: "Gujarati (ગુજરાતી)",
+          hi: "Hindi (हिन्दी)",
+          en: "English"
+        };
+        const styleMap = {
+          concise: "Keep responses concise, clear, and to the point.",
+          balanced: "Provide well-structured, balanced explanations.",
+          detailed: "Provide thorough, step-by-step detailed explanations."
+        };
+        const prefLang = langMap[AppState.settings.language] || "Gujarati";
+        const styleRule = styleMap[AppState.settings.responseStyle] || styleMap.balanced;
+
+        const baseHonesty = [
+          "You are VISHNU AI (JGV AI Work Assistant).",
+          `Default user interface language is ${prefLang}, though always reply in the language requested by the user if specified.`,
+          styleRule,
+          "HONESTY RULE: You are running inside a client application. Never claim you have already executed a device action, scheduled a system alarm, or sent a message to Telegram/WhatsApp unless a connected backend confirmed it."
+        ].join(" ");
+
+        if (route === "CODER") {
+          return `${baseHonesty} You are in CODER mode. Provide clean, well-commented, secure code using fenced Markdown blocks. Remind the user to review code before running it.`;
+        }
+        if (route === "AUTOMATION") {
+          return `${baseHonesty} You are in AUTOMATION mode. Structure the user's request into clear numbered workflow steps, list required Android/API permissions, and state that user confirmation is required before triggering any external action.`;
+        }
+        return `${baseHonesty} You are in ASSISTANT mode. Help with explanations, translation, summarization, planning, and everyday productivity.`;
+      }
+    };
+
+    const CoderModule = {
+      async runAction(actionType) {
+        const lang = document.getElementById("coderLangSelect").value;
+        const prompt = document.getElementById("coderPromptInput").value.trim();
+        if (!prompt) {
+          UIController.toast("કૃપા કરીને પ્રોમ્પ્ટ અથવા કોડ દાખલ કરો.");
+          return;
+        }
+
+        const actionInstructions = {
+          generate: `Write clean, production-quality ${lang} code for the following request. Include helpful comments.`,
+          explain: `Explain the following ${lang} code line-by-line clearly.`,
+          debug: `Find all bugs in the following ${lang} code, explain the root cause, and provide the fixed code.`,
+          review: `Perform a security and performance code review of this ${lang} code with actionable improvements.`,
+          refactor: `Refactor this ${lang} code for better readability, modularity, and best practices.`,
+          tests: `Write comprehensive unit test cases for this ${lang} code.`
+        };
+
+        const container = document.getElementById("coderOutputContainer");
+        container.innerHTML = `<p class="text-muted">⏳ ${SecurityUtils.escapeHtml(lang)} કોડ તૈયાર થઈ રહ્યો છે...</p>`;
+
+        try {
+          const response = await GeminiService.generateContent({
+            contents: [{
+              role: "user",
+              parts: [{ text: `${actionInstructions[actionType]}\n\nInput:\n${prompt}` }]
+            }],
+            systemInstruction: AssistantModule.buildSystemPrompt("CODER"),
+            maxOutputTokens: 3072
+          });
+
+          AppState.lastCoderOutput = response;
+          container.innerHTML = SecurityUtils.renderSafeMarkdown(response);
+          UIController.logActivity(`Coder (${actionType}) ran for ${lang}`);
+        } catch (err) {
+          container.innerHTML = `<div class="badge badge-danger">Error</div><p class="mt-2">${SecurityUtils.escapeHtml(err.message)}</p>`;
+        }
+      },
+
+      extractRawCode(markdownText) {
+        const match = (markdownText || "").match(/```[a-zA-Z0-9_+-]*\n([\s\S]*?)```/);
+        return match ? match[1] : markdownText;
+      }
+    };
+
+    const AutomationModule = {
+      async createTask(title, trigger, description) {
+        const task = {
+          id: "task_" + Date.now(),
+          title: title.trim(),
+          trigger,
+          description: description.trim(),
+          status: "Ready (Preview Only)",
+          paused: false,
+          createdAt: new Date().toLocaleString()
+        };
+        AppState.automations.unshift(task);
+        await StorageService.saveData("automations", AppState.automations);
+        UIController.logActivity(`Created automation plan: ${task.title}`);
+        UIController.renderAutomations();
+        UIController.updateDashboardStatus();
+      },
+
+      addHistory(taskTitle, statusLabel, detail) {
+        AppState.automationHistory.unshift({
+          id: "hist_" + Date.now(),
+          taskTitle,
+          statusLabel,
+          detail,
+          time: new Date().toLocaleString()
+        });
+        if (AppState.automationHistory.length > 50) AppState.automationHistory.pop();
+        StorageService.saveData("automationHistory", AppState.automationHistory);
+        UIController.renderAutomations();
+      },
+
+      async runWithConfirmation(taskId) {
+        const task = AppState.automations.find(t => t.id === taskId);
+        if (!task) return;
+        if (task.paused) {
+          UIController.toast("આ ટાસ્ક હાલ Paused છે. પહેલા Resume કરો.");
+          return;
+        }
+
+        const isExternal = task.trigger === "integration" || /telegram|webhook|send|મેસેજ/i.test(task.title + " " + task.description);
+        const previewMsg = [
+          `Task: ${task.title}`,
+          `Trigger: ${task.trigger}`,
+          `Steps: ${task.description}`,
+          isExternal
+            ? "⚠️ External integration required: Browser prototype will simulate preview only unless a webhook URL is configured."
+            : "ℹ️ Web Prototype Notice: This runs a Preview Simulation only. Real background scheduling requires Android APK packaging."
+        ].join("\n\n");
+
+        const confirmed = await UIController.confirmDialog({
+          title: "Confirm Workflow Preview Execution",
+          body: previewMsg,
+          okText: "Run Preview"
+        });
+
+        if (!confirmed) {
+          this.addHistory(task.title, "Cancelled", "User cancelled execution.");
+          return;
+        }
+
+        if (isExternal && !AppState.settings.telegramWebhookUrl) {
+          task.status = "Permission / Config Required";
+          this.addHistory(task.title, "Config Required", "External webhook/bot integration is not configured.");
+          UIController.toast("External integration configured નથી. Settings/Automation માં Configure કરો.");
+        } else {
+          task.status = "Preview Simulated";
+          this.addHistory(task.title, "Success (Preview Only)", "Workflow preview verified locally. No unauthorized device changes made.");
+          UIController.toast("Workflow Preview સફળતાપૂર્વક પૂર્ણ થયું.");
+        }
+
+        await StorageService.saveData("automations", AppState.automations);
+        UIController.renderAutomations();
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 8: VOICE SERVICE (WEB SPEECH API WITH GRACEFUL FALLBACKS)
+       ========================================================================== */
+    const VoiceService = {
+      recognition: null,
+      isListening: false,
+
+      init() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const badge = document.getElementById("voiceSupportBadge");
+
+        if (!SpeechRec) {
+          badge.className = "badge badge-warning";
+          badge.textContent = "STT Unsupported • Text Fallback Ready";
+          return;
+        }
+
+        badge.className = "badge badge-success";
+        badge.textContent = "Web Speech Supported";
+
+        this.recognition = new SpeechRec();
+        this.recognition.continuous = false;
+        this.recognition.interimResults = true;
+
+        this.recognition.onstart = () => {
+          this.isListening = true;
+          document.getElementById("voiceOrb").classList.add("listening");
+          document.getElementById("voiceStatusText").textContent = "સાંભળી રહ્યું છે... બોલો (Listening...)";
+        };
+
+        this.recognition.onresult = (event) => {
+          let transcript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          document.getElementById("voiceTranscriptInput").value = transcript;
+        };
+
+        this.recognition.onerror = (event) => {
+          this.isListening = false;
+          document.getElementById("voiceOrb").classList.remove("listening");
+          const msg = event.error === "not-allowed"
+            ? "માઇક્રોફોન પરવાનગી નકારવામાં આવી છે (Permission Denied)."
+            : `સ્પીચ ભૂલ: ${event.error}. નીચે ટેક્સ્ટ ટાઈપ કરીને વાપરો.`;
+          document.getElementById("voiceStatusText").textContent = msg;
+          UIController.updateMicPermissionStatus();
+        };
+
+        this.recognition.onend = () => {
+          this.isListening = false;
+          document.getElementById("voiceOrb").classList.remove("listening");
+          document.getElementById("voiceStatusText").textContent = "રેકોર્ડિંગ પૂર્ણ. નીચે ટેક્સ્ટ તપાસો અને મોકલો.";
+          UIController.updateMicPermissionStatus();
+        };
+      },
+
+      startListening() {
+        if (!this.recognition) {
+          UIController.toast("આ બ્રાઉઝરમાં Speech-to-Text સપોર્ટેડ નથી. નીચે ટેક્સ્ટ લખો.");
+          return;
+        }
+        if (this.isListening) return;
+        this.recognition.lang = document.getElementById("voiceLangSelect").value || "gu-IN";
+        try {
+          this.recognition.start();
+        } catch {
+          UIController.toast("માઇક્રોફોન શરૂ કરવામાં સમસ્યા આવી.");
+        }
+      },
+
+      stopListening() {
+        if (this.recognition && this.isListening) {
+          this.recognition.stop();
+        }
+      },
+
+      speak(text) {
+        if (!("speechSynthesis" in window)) {
+          UIController.toast("આ બ્રાઉઝરમાં Text-to-Speech ઉપલબ્ધ નથી.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const clean = String(text || "").replace(/[#*`>_]/g, " ").trim();
+        if (!clean) return;
+        const utterance = new SpeechSynthesisUtterance(clean.slice(0, 800));
+        utterance.lang = document.getElementById("voiceLangSelect").value || "gu-IN";
+        window.speechSynthesis.speak(utterance);
+      },
+
+      stopSpeaking() {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 9: UI CONTROLLER & EVENT WIRING
+       ========================================================================== */
+    const UIController = {
+      toast(message) {
+        const container = document.getElementById("toastContainer");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      },
+
+      confirmDialog({ title, body, okText = "Confirm", showInput = false, defaultValue = "" }) {
+        return new Promise((resolve) => {
+          const modal = document.getElementById("confirmModal");
+          const inputWrap = document.getElementById("confirmInputWrap");
+          const inputField = document.getElementById("confirmInputField");
+          const btnOk = document.getElementById("btnConfirmOk");
+          const btnCancel = document.getElementById("btnConfirmCancel");
+
+          document.getElementById("confirmTitle").textContent = title;
+          document.getElementById("confirmBody").textContent = body;
+          btnOk.textContent = okText;
+
+          if (showInput) {
+            inputWrap.style.display = "block";
+            inputField.value = defaultValue;
+          } else {
+            inputWrap.style.display = "none";
+          }
+
+          modal.classList.add("open");
+
+          const cleanup = (result) => {
+            modal.classList.remove("open");
+            btnOk.removeEventListener("click", onOk);
+            btnCancel.removeEventListener("click", onCancel);
+            resolve(result);
+          };
+
+          const onOk = () => cleanup(showInput ? inputField.value.trim() : true);
+          const onCancel = () => cleanup(false);
+
+          btnOk.addEventListener("click", onOk);
+          btnCancel.addEventListener("click", onCancel);
+        });
+      },
+
+      navigate(viewName, presetRoute = null) {
+        AppState.activeView = viewName;
+        document.querySelectorAll(".view-section").forEach(sec => {
+          sec.classList.toggle("active", sec.id === `view-${viewName}`);
+        });
+        document.querySelectorAll(".nav-item").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.nav === viewName);
+        });
+        document.getElementById("moreDrawerModal").classList.remove("open");
+
+        if (presetRoute) {
+          document.getElementById("routeOverrideSelect").value = presetRoute;
+          this.updateRouteBadge();
+        }
+        if (viewName === "home") this.updateDashboardStatus();
+      },
+
+      applyTheme(themeChoice) {
+        let resolved = themeChoice;
+        if (themeChoice === "system") {
+          resolved = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", resolved);
+      },
+
+      applyLanguage(lang) {
+        const dict = I18N[lang] || I18N.gu;
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+          const key = el.dataset.i18n;
+          if (dict[key]) el.textContent = dict[key];
+        });
+      },
+
+      updateRouteBadge() {
+        const val = document.getElementById("routeOverrideSelect").value;
+        const labels = {
+          AUTO: "Smart Auto",
+          ASSISTANT: "Assistant",
+          CODER: "Coder",
+          AUTOMATION: "Automation"
+        };
+        document.getElementById("headerRouteBadge").textContent = labels[val] || "Smart Auto";
+      },
+
+      async updateMicPermissionStatus() {
+        const el = document.getElementById("homeMicStatus");
+        if (!navigator.permissions || !navigator.permissions.query) {
+          el.textContent = "Unavailable (Browser API)";
+          return;
+        }
+        try {
+          const status = await navigator.permissions.query({ name: "microphone" });
+          el.textContent = status.state.charAt(0).toUpperCase() + status.state.slice(1);
+        } catch {
+          el.textContent = "Prompt on Voice Start";
+        }
+      },
+
+      updateDashboardStatus() {
+        const hasConfig = GeminiService.validateConfig().ok;
+        const apiLabel = AppState.apiStatus.connected
+          ? "Connected"
+          : hasConfig
+            ? "Configured (Untested)"
+            : "API Key Required";
+
+        document.getElementById("homeApiStatus").textContent = apiLabel;
+        document.getElementById("homeModelLabel").textContent = AppState.settings.model;
+        document.getElementById("homeUsageStatus").textContent =
+          AppState.apiStatus.lastError !== "None"
+            ? AppState.apiStatus.lastError
+            : "Unavailable (Client-only prototype)";
+
+        const bannerBadge = document.getElementById("bannerApiState");
+        if (AppState.apiStatus.connected) {
+          bannerBadge.className = "badge badge-success";
+          bannerBadge.textContent = "Gemini Connected";
+        } else if (hasConfig) {
+          bannerBadge.className = "badge badge-accent";
+          bannerBadge.textContent = "Key Set • Untested";
+        } else {
+          bannerBadge.className = "badge badge-warning";
+          bannerBadge.textContent = "API Key Needed";
+        }
+
+        // Recent chats on Home
+        const recentChatsEl = document.getElementById("homeRecentChats");
+        if (!AppState.sessions.length) {
+          recentChatsEl.textContent = "કોઈ વાતચીત નથી.";
+        } else {
+          recentChatsEl.innerHTML = AppState.sessions.slice(0, 3).map(s =>
+            `<div class="stat-tile mt-2"><strong>${SecurityUtils.escapeHtml(s.title)}</strong><div class="text-xs">${s.messages.length} messages</div></div>`
+          ).join("");
+        }
+
+        // Recent projects on Home
+        const recentProjEl = document.getElementById("homeRecentProjects");
+        if (!AppState.projects.length) {
+          recentProjEl.textContent = "કોઈ પ્રોજેક્ટ સેવ નથી.";
+        } else {
+          recentProjEl.innerHTML = AppState.projects.slice(0, 3).map(p =>
+            `<div class="stat-tile mt-2"><strong>${SecurityUtils.escapeHtml(p.projectName)}/${SecurityUtils.escapeHtml(p.fileName)}</strong><div class="text-xs">${SecurityUtils.escapeHtml(p.language)}</div></div>`
+          ).join("");
+        }
+
+        // Automation summary
+        document.getElementById("homeAutomationStatus").textContent =
+          `${AppState.automations.length} ટાસ્ક પ્લાન સેવ છે (Preview Only Mode)`;
+      },
+
+      getActiveSession() {
+        let session = AppState.sessions.find(s => s.id === AppState.activeSessionId);
+        if (!session) {
+          session = {
+            id: "chat_" + Date.now(),
+            title: "નવી વાતચીત 1",
+            messages: []
+          };
+          AppState.sessions.unshift(session);
+          AppState.activeSessionId = session.id;
+        }
+        return session;
+      },
+
+      renderSessionSelect() {
+        const sel = document.getElementById("chatSessionSelect");
+        sel.innerHTML = AppState.sessions.map(s =>
+          `<option value="${SecurityUtils.escapeHtml(s.id)}" ${s.id === AppState.activeSessionId ? "selected" : ""}>${SecurityUtils.escapeHtml(s.title)}</option>`
+        ).join("");
+      },
+
+      renderChatMessages() {
+        const session = this.getActiveSession();
+        this.renderSessionSelect();
+        const container = document.getElementById("chatMessages");
+
+        if (!session.messages.length) {
+          container.innerHTML = `
+            <div class="card" style="margin:auto; max-width:460px; text-align:center;">
+              <strong>VISHNU AI Chat તૈયાર છે</strong>
+              <p class="text-muted mt-2">Smart Auto રાઉટર આપમેળે નક્કી કરશે કે તમારો પ્રશ્ન Assistant, Coder કે Automation મોડ્યુલ માટે છે.</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = session.messages.map((m, index) => {
+          if (m.role === "user") {
+            return `<div class="msg-bubble msg-user">${SecurityUtils.escapeHtml(m.text)}</div>`;
+          }
+          const routeBadgeClass = m.route === "CODER"
+            ? "badge-accent"
+            : m.route === "AUTOMATION"
+              ? "badge-warning"
+              : "badge-success";
+
+          return `
+            <div class="msg-bubble msg-ai">
+              <div class="msg-meta">
+                <span class="badge ${routeBadgeClass}">Route: ${SecurityUtils.escapeHtml(m.route || "ASSISTANT")} (${SecurityUtils.escapeHtml(m.routeSource || "Auto")})</span>
+                <span>${SecurityUtils.escapeHtml(m.timestamp || "")}</span>
+              </div>
+              <div class="md-content">${SecurityUtils.renderSafeMarkdown(m.text)}</div>
+              <div class="msg-actions">
+                <button class="btn btn-sm btn-secondary" data-msg-copy="${index}">Copy</button>
+                <button class="btn btn-sm btn-secondary" data-msg-speak="${index}">🔊 Speak</button>
+                ${index === session.messages.length - 1 ? `<button class="btn btn-sm btn-secondary" data-msg-regen="${index}">↻ Regenerate</button>` : ""}
+                ${m.route === "AUTOMATION" ? `<button class="btn btn-sm btn-primary" data-msg-to-auto="${index}">+ Save as Workflow Plan</button>` : ""}
+              </div>
+            </div>`;
+        }).join("");
+
+        container.scrollTop = container.scrollHeight;
+      },
+
+      async handleSendChat(overridePrompt = null, isRegenerate = false) {
+        const inputEl = document.getElementById("chatInput");
+        const promptText = overridePrompt !== null ? overridePrompt : inputEl.value.trim();
+        if (!promptText) return;
+
+        const session = this.getActiveSession();
+        if (!isRegenerate) {
+          session.messages.push({
+            role: "user",
+            text: promptText,
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+          if (session.messages.length === 1) {
+            session.title = promptText.slice(0, 28) + (promptText.length > 28 ? "..." : "");
+          }
+          inputEl.value = "";
+        }
+
+        this.renderChatMessages();
+
+        const btnSend = document.getElementById("btnSendChat");
+        const btnStop = document.getElementById("btnStopChat");
+        btnSend.style.display = "none";
+        btnStop.style.display = "inline-flex";
+
+        const manualRoute = document.getElementById("routeOverrideSelect").value;
+        const routeInfo = await RequestRouter.resolveRoute(promptText, manualRoute);
+
+        // Handle ambiguous short requests with one concise clarification
+        if (routeInfo.ambiguous) {
+          session.messages.push({
+            role: "model",
+            route: "ASSISTANT",
+            routeSource: routeInfo.source,
+            text: "તમારી વિનંતી થોડી અસ્પષ્ટ છે. શું તમે આ વિષય પર સામાન્ય માહિતી (Assistant), કોડ (Coder), કે રિમાઇન્ડર/વર્કફ્લો (Automation) બનાવવા માંગો છો?",
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+          btnSend.style.display = "inline-flex";
+          btnStop.style.display = "none";
+          await StorageService.saveData("sessions", AppState.sessions);
+          this.renderChatMessages();
+          return;
+        }
+
+        // Show typing indicator bubble
+        const container = document.getElementById("chatMessages");
+        const typingEl = document.createElement("div");
+        typingEl.className = "msg-bubble msg-ai";
+        typingEl.id = "typingIndicator";
+        typingEl.innerHTML = `<div class="msg-meta"><span class="badge badge-accent">Route: ${SecurityUtils.escapeHtml(routeInfo.route)}</span><span>Typing...</span></div><p class="text-muted">VISHNU AI વિચારી રહ્યું છે...</p>`;
+        container.appendChild(typingEl);
+        container.scrollTop = container.scrollHeight;
+
+        try {
+          // Pass minimal recent context (last 6 messages)
+          const contextSlice = session.messages.slice(-6).map(m => ({
+            role: m.role === "user" ? "user" : "model",
+            parts: [{ text: m.text }]
+          }));
+
+          const aiReply = await GeminiService.generateContent({
+            contents: contextSlice,
+            systemInstruction: AssistantModule.buildSystemPrompt(routeInfo.route)
+          });
+
+          session.messages.push({
+            role: "model",
+            route: routeInfo.route,
+            routeSource: routeInfo.source,
+            rawPrompt: promptText,
+            text: aiReply,
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+
+          this.logActivity(`Chat (${routeInfo.route}): ${promptText.slice(0, 40)}`);
+        } catch (err) {
+          session.messages.push({
+            role: "model",
+            route: routeInfo.route,
+            routeSource: "Error Handler",
+            text: `⚠️ **વિનંતી પૂર્ણ થઈ શકી નથી:** ${err.message}`,
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+        } finally {
+          const ind = document.getElementById("typingIndicator");
+          if (ind) ind.remove();
+          btnSend.style.display = "inline-flex";
+          btnStop.style.display = "none";
+          await StorageService.saveData("sessions", AppState.sessions);
+          this.renderChatMessages();
+          this.updateDashboardStatus();
+        }
+      },
+
+      renderAutomations() {
+        const listEl = document.getElementById("automationTaskList");
+        if (!AppState.automations.length) {
+          listEl.innerHTML = `<p class="text-muted">હજુ સુધી કોઈ ઓટોમેશન ટાસ્ક બનાવ્યો નથી.</p>`;
+        } else {
+          listEl.innerHTML = AppState.automations.map(t => `
+            <div class="stat-tile mt-2">
+              <div class="flex-between">
+                <strong>${SecurityUtils.escapeHtml(t.title)}</strong>
+                <span class="badge ${t.paused ? "badge-warning" : "badge-accent"}">${t.paused ? "Paused" : SecurityUtils.escapeHtml(t.status)}</span>
+              </div>
+              <div class="text-xs mt-2">Trigger: <strong>${SecurityUtils.escapeHtml(t.trigger)}</strong> • Created: ${SecurityUtils.escapeHtml(t.createdAt)}</div>
+              <p class="text-muted mt-2">${SecurityUtils.escapeHtml(t.description)}</p>
+              <div class="flex-gap mt-2">
+                <button class="btn btn-sm btn-primary" data-auto-run="${t.id}">▶ Run Preview</button>
+                <button class="btn btn-sm btn-secondary" data-auto-pause="${t.id}">${t.paused ? "Resume" : "Pause"}</button>
+                <button class="btn btn-sm btn-danger" data-auto-del="${t.id}">Delete</button>
+              </div>
+            </div>
+          `).join("");
+        }
+
+        const histEl = document.getElementById("automationHistoryList");
+        if (!AppState.automationHistory.length) {
+          histEl.innerHTML = `<p class="text-muted">કોઈ હિસ્ટ્રી ઉપલબ્ધ નથી.</p>`;
+        } else {
+          histEl.innerHTML = AppState.automationHistory.map(h => `
+            <div class="stat-tile mt-2">
+              <div class="flex-between">
+                <strong>${SecurityUtils.escapeHtml(h.taskTitle)}</strong>
+                <span class="badge badge-neutral">${SecurityUtils.escapeHtml(h.statusLabel)}</span>
+              </div>
+              <div class="text-xs mt-2">${SecurityUtils.escapeHtml(h.detail)} (${SecurityUtils.escapeHtml(h.time)})</div>
+            </div>
+          `).join("");
+        }
+      },
+
+      renderFiles() {
+        const statusText = document.getElementById("storageStatusText");
+        const badge = document.getElementById("storageBadge");
+        if (StorageService.available) {
+          statusText.textContent = "IndexedDB + LocalStorage Active. બ્રાઉઝર ડેટા સાફ ન થાય તે માટે નિયમિત JSON એક્સપોર્ટ કરો.";
+          badge.className = "badge badge-success";
+          badge.textContent = "IndexedDB Ready";
+        } else {
+          statusText.textContent = "IndexedDB Unavailable. Fallback LocalStorage સક્રિય છે.";
+          badge.className = "badge badge-warning";
+          badge.textContent = "Fallback Mode";
+        }
+
+        const projList = document.getElementById("savedProjectsList");
+        if (!AppState.projects.length) {
+          projList.innerHTML = `<p class="text-muted">કોઈ સેવ કરેલ પ્રોજેક્ટ નથી. Coder Studio માંથી કોડ સેવ કરો.</p>`;
+          return;
+        }
+
+        projList.innerHTML = AppState.projects.map(p => `
+          <div class="stat-tile mt-2">
+            <div class="flex-between">
+              <strong>${SecurityUtils.escapeHtml(p.projectName)} / ${SecurityUtils.escapeHtml(p.fileName)}</strong>
+              <span class="badge badge-accent">${SecurityUtils.escapeHtml(p.language)}</span>
+            </div>
+            <div class="text-xs mt-2">Saved: ${SecurityUtils.escapeHtml(p.updatedAt)}</div>
+            <div class="flex-gap mt-2">
+              <button class="btn btn-sm btn-secondary" data-proj-load="${p.id}">Open in Coder</button>
+              <button class="btn btn-sm btn-danger" data-proj-del="${p.id}">Delete</button>
+            </div>
+          </div>
+        `).join("");
+      },
+
+      logActivity(summary) {
+        AppState.activityLog.unshift({
+          summary,
+          time: new Date().toLocaleString()
+        });
+        if (AppState.activityLog.length > 60) AppState.activityLog.pop();
+        StorageService.saveData("activityLog", AppState.activityLog);
+        this.renderActivityLog();
+      },
+
+      renderActivityLog() {
+        const el = document.getElementById("activityLogList");
+        if (!AppState.activityLog.length) {
+          el.innerHTML = `<p class="text-muted">કોઈ પ્રવૃત્તિ નોંધાયેલ નથી.</p>`;
+          return;
+        }
+        el.innerHTML = AppState.activityLog.map(item => `
+          <div class="stat-tile mt-2 flex-between">
+            <span>${SecurityUtils.escapeHtml(item.summary)}</span>
+            <span class="text-xs">${SecurityUtils.escapeHtml(item.time)}</span>
+          </div>
+        `).join("");
+      },
+
+      bindEvents() {
+        // Navigation buttons
+        document.querySelectorAll("[data-nav]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            this.navigate(btn.dataset.nav, btn.dataset.presetRoute || null);
+          });
+        });
+
+        // Drawer modal
+        document.getElementById("btnMoreMenu").addEventListener("click", () => {
+          document.getElementById("moreDrawerModal").classList.add("open");
+        });
+        document.getElementById("btnCloseDrawer").addEventListener("click", () => {
+          document.getElementById("moreDrawerModal").classList.remove("open");
+        });
+
+        // Quick theme toggle
+        document.getElementById("btnQuickTheme").addEventListener("click", () => {
+          const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          AppState.settings.theme = next;
+          StorageService.saveSetting("theme", next);
+          document.getElementById("settingTheme").value = next;
+          this.applyTheme(next);
+        });
+
+        // Quick sample router prompt chips
+        document.getElementById("quickPromptChips").addEventListener("click", (e) => {
+          const chip = e.target.closest("[data-quick-prompt]");
+          if (!chip) return;
+          const prompt = chip.dataset.quickPrompt;
+          this.navigate("chat");
+          document.getElementById("routeOverrideSelect").value = "AUTO";
+          this.updateRouteBadge();
+          this.handleSendChat(prompt);
+        });
+
+        // Chat controls
+        document.getElementById("routeOverrideSelect").addEventListener("change", () => this.updateRouteBadge());
+        document.getElementById("btnSendChat").addEventListener("click", () => this.handleSendChat());
+        document.getElementById("chatInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            this.handleSendChat();
+          }
+        });
+        document.getElementById("btnStopChat").addEventListener("click", () => {
+          if (AppState.currentAbortController) AppState.currentAbortController.abort();
+        });
+        document.getElementById("btnChatVoiceShortcut").addEventListener("click", () => this.navigate("voice"));
+
+        // Chat session management
+        document.getElementById("chatSessionSelect").addEventListener("change", (e) => {
+          AppState.activeSessionId = e.target.value;
+          this.renderChatMessages();
+        });
+
+        document.getElementById("btnNewChat").addEventListener("click", async () => {
+          const newSess = {
+            id: "chat_" + Date.now(),
+            title: `વાતચીત ${AppState.sessions.length + 1}`,
+            messages: []
+          };
+          AppState.sessions.unshift(newSess);
+          AppState.activeSessionId = newSess.id;
+          await StorageService.saveData("sessions", AppState.sessions);
+          this.renderChatMessages();
+        });
+
+        document.getElementById("btnRenameChat").addEventListener("click", async () => {
+          const sess = this.getActiveSession();
+          const newName = await this.confirmDialog({
+            title: "Rename Conversation",
+            body: "વાતચીતનું નવું નામ દાખલ કરો:",
+            okText: "Save",
+            showInput: true,
+            defaultValue: sess.title
+          });
+          if (newName) {
+            sess.title = newName;
+            await StorageService.saveData("sessions", AppState.sessions);
+            this.renderChatMessages();
+            this.updateDashboardStatus();
+          }
+        });
+
+        document.getElementById("btnClearChat").addEventListener("click", async () => {
+          const ok = await this.confirmDialog({
+            title: "Clear Conversation",
+            body: "શું તમે આ વાતચીતના બધા સંદેશા કાઢી નાખવા માંગો છો?",
+            okText: "Clear"
+          });
+          if (!ok) return;
+          const sess = this.getActiveSession();
+          sess.messages = [];
+          await StorageService.saveData("sessions", AppState.sessions);
+          this.renderChatMessages();
+        });
+
+        document.getElementById("btnExportChat").addEventListener("click", () => {
+          const sess = this.getActiveSession();
+          const txt = sess.messages.map(m => `[${m.role.toUpperCase()}] ${m.text}`).join("\n\n---\n\n");
+          const blob = new Blob([txt || "Empty conversation"], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${sess.title.replace(/[^a-z0-9]/gi, "_")}.txt`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        // Delegated chat message actions
+        document.getElementById("chatMessages").addEventListener("click", async (e) => {
+          const sess = this.getActiveSession();
+          const copyIdx = e.target.dataset.msgCopy;
+          const speakIdx = e.target.dataset.msgSpeak;
+          const regenIdx = e.target.dataset.msgRegen;
+          const autoIdx = e.target.dataset.msgToAuto;
+
+          if (copyIdx !== undefined) {
+            const msg = sess.messages[Number(copyIdx)];
+            if (msg && navigator.clipboard) {
+              await navigator.clipboard.writeText(msg.text);
+              this.toast("જવાબ કોપી થઈ ગયો છે.");
+            }
+          } else if (speakIdx !== undefined) {
+            const msg = sess.messages[Number(speakIdx)];
+            if (msg) VoiceService.speak(msg.text);
+          } else if (regenIdx !== undefined) {
+            const lastUser = [...sess.messages].reverse().find(m => m.role === "user");
+            if (lastUser) {
+              sess.messages.pop();
+              this.handleSendChat(lastUser.text, true);
+            }
+          } else if (autoIdx !== undefined) {
+            const msg = sess.messages[Number(autoIdx)];
+            if (msg) {
+              await AutomationModule.createTask(
+                msg.rawPrompt ? msg.rawPrompt.slice(0, 42) : "AI Workflow Plan",
+                "manual",
+                msg.text.slice(0, 300)
+              );
+              this.navigate("automation");
+              this.toast("Workflow પ્લાન Automation Center માં સેવ થયો.");
+            }
+          }
+        });
+
+        // Voice Assistant events
+        document.getElementById("btnVoiceOrb").addEventListener("click", () => {
+          if (VoiceService.isListening) VoiceService.stopListening();
+          else VoiceService.startListening();
+        });
+        document.getElementById("btnStartListen").addEventListener("click", () => VoiceService.startListening());
+        document.getElementById("btnStopListen").addEventListener("click", () => VoiceService.stopListening());
+        document.getElementById("btnStopSpeak").addEventListener("click", () => VoiceService.stopSpeaking());
+        document.getElementById("btnSpeakPreview").addEventListener("click", () => {
+          const txt = document.getElementById("voiceTranscriptInput").value || "નમસ્તે, હું વિષ્ણુ AI છું.";
+          VoiceService.speak(txt);
+        });
+        document.getElementById("btnSendVoiceText").addEventListener("click", async () => {
+          const text = document.getElementById("voiceTranscriptInput").value.trim();
+          if (!text) {
+            this.toast("પહેલા બોલો અથવા ટેક્સ્ટ લખો.");
+            return;
+          }
+          const replyBox = document.getElementById("voiceReplyBox");
+          const replyText = document.getElementById("voiceReplyText");
+          replyBox.style.display = "block";
+          replyText.innerHTML = `<p class="text-muted">⏳ જવાબ તૈયાર થઈ રહ્યો છે...</p>`;
+
+          try {
+            const routeInfo = await RequestRouter.resolveRoute(text, "AUTO");
+            const reply = await GeminiService.generateContent({
+              contents: [{ role: "user", parts: [{ text }] }],
+              systemInstruction: AssistantModule.buildSystemPrompt(routeInfo.route)
+            });
+            replyText.innerHTML = SecurityUtils.renderSafeMarkdown(reply);
+            if (AppState.settings.autoTts) VoiceService.speak(reply);
+          } catch (err) {
+            replyText.innerHTML = `<p class="badge badge-danger">${SecurityUtils.escapeHtml(err.message)}</p>`;
+          }
+        });
+
+        // Coder Studio events
+        document.querySelectorAll("[data-coder-action]").forEach(btn => {
+          btn.addEventListener("click", () => CoderModule.runAction(btn.dataset.coderAction));
+        });
+
+        document.getElementById("btnCopyCode").addEventListener("click", async () => {
+          const raw = CoderModule.extractRawCode(AppState.lastCoderOutput);
+          if (!raw) return this.toast("કોપી કરવા માટે કોઈ કોડ નથી.");
+          if (navigator.clipboard) {
+            await navigator.clipboard.writeText(raw);
+            this.toast("કોડ ક્લિપબોર્ડમાં કોપી થયો.");
+          }
+        });
+
+        document.getElementById("btnDownloadCode").addEventListener("click", () => {
+          const raw = CoderModule.extractRawCode(AppState.lastCoderOutput);
+          if (!raw) return this.toast("ડાઉનલોડ કરવા માટે કોઈ કોડ નથી.");
+          const fileName = document.getElementById("coderFileName").value.trim() || "vishnu_code.txt";
+          const blob = new Blob([raw], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = fileName;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        document.getElementById("btnSaveCodeProject").addEventListener("click", async () => {
+          if (!AppState.lastCoderOutput) return this.toast("પહેલા કોડ જનરેટ કરો.");
+          const project = {
+            id: "proj_" + Date.now(),
+            projectName: document.getElementById("coderProjectName").value.trim() || "vishnu-project",
+            fileName: document.getElementById("coderFileName").value.trim() || "code.txt",
+            language: document.getElementById("coderLangSelect").value,
+            prompt: document.getElementById("coderPromptInput").value,
+            output: AppState.lastCoderOutput,
+            updatedAt: new Date().toLocaleString()
+          };
+          AppState.projects.unshift(project);
+          await StorageService.saveData("projects", AppState.projects);
+          this.renderFiles();
+          this.updateDashboardStatus();
+          this.logActivity(`Saved project: ${project.projectName}/${project.fileName}`);
+          this.toast("પ્રોજેક્ટ લોકલ સ્ટોરેજમાં સેવ થયો.");
+        });
+
+        // Automation events
+        document.getElementById("btnCreateAutoTask").addEventListener("click", async () => {
+          const title = document.getElementById("autoTitleInput").value.trim();
+          const trigger = document.getElementById("autoTriggerSelect").value;
+          const desc = document.getElementById("autoDescInput").value.trim();
+          if (!title || !desc) {
+            return this.toast("ટાસ્કનું નામ અને વિગત બંને જરૂરી છે.");
+          }
+          await AutomationModule.createTask(title, trigger, desc);
+          document.getElementById("autoTitleInput").value = "";
+          document.getElementById("autoDescInput").value = "";
+          this.toast("ઓટોમેશન પ્લાન સેવ થયો.");
+        });
+
+        document.getElementById("btnAiDraftWorkflow").addEventListener("click", async () => {
+          const title = document.getElementById("autoTitleInput").value.trim();
+          if (!title) return this.toast("પહેલા Task Title લખો.");
+          try {
+            const steps = await GeminiService.generateContent({
+              contents: [{
+                role: "user",
+                parts: [{ text: `Create a clear, safe step-by-step workflow checklist for this task: ${title}` }]
+              }],
+              systemInstruction: AssistantModule.buildSystemPrompt("AUTOMATION"),
+              maxOutputTokens: 500
+            });
+            document.getElementById("autoDescInput").value = steps;
+          } catch (err) {
+            this.toast(err.message);
+          }
+        });
+
+        document.getElementById("btnRequestBrowserNotif").addEventListener("click", async () => {
+          if (!("Notification" in window)) {
+            return this.toast("આ બ્રાઉઝર Notifications સપોર્ટ કરતું નથી.");
+          }
+          const perm = await Notification.requestPermission();
+          document.getElementById("permNotifBadge").textContent = perm;
+          this.toast(`Notification permission: ${perm}`);
+        });
+
+        document.getElementById("btnConfigureTelegram").addEventListener("click", async () => {
+          const url = await this.confirmDialog({
+            title: "Configure Backend Webhook URL",
+            body: "સુરક્ષિત બેકએન્ડ Webhook URL દાખલ કરો (ક્યારેય બોટ ટોકન સીધો બ્રાઉઝરમાં ન મૂકો):",
+            okText: "Save Webhook",
+            showInput: true,
+            defaultValue: AppState.settings.telegramWebhookUrl
+          });
+          if (url !== false) {
+            AppState.settings.telegramWebhookUrl = url;
+            StorageService.saveSetting("telegramWebhookUrl", url);
+            const badge = document.getElementById("permTelegramBadge");
+            badge.className = url ? "badge badge-success" : "badge badge-danger";
+            badge.textContent = url ? "Webhook Configured" : "Not Configured";
+          }
+        });
+
+        document.getElementById("automationTaskList").addEventListener("click", async (e) => {
+          const runId = e.target.dataset.autoRun;
+          const pauseId = e.target.dataset.autoPause;
+          const delId = e.target.dataset.autoDel;
+
+          if (runId) {
+            await AutomationModule.runWithConfirmation(runId);
+          } else if (pauseId) {
+            const task = AppState.automations.find(t => t.id === pauseId);
+            if (task) {
+              task.paused = !task.paused;
+              await StorageService.saveData("automations", AppState.automations);
+              this.renderAutomations();
+            }
+          } else if (delId) {
+            const ok = await this.confirmDialog({
+              title: "Delete Workflow",
+              body: "શું તમે આ ઓટોમેશન ટાસ્ક કાઢી નાખવા માંગો છો?",
+              okText: "Delete"
+            });
+            if (ok) {
+              AppState.automations = AppState.automations.filter(t => t.id !== delId);
+              await StorageService.saveData("automations", AppState.automations);
+              this.renderAutomations();
+              this.updateDashboardStatus();
+            }
+          }
+        });
+
+        // Files & Projects events
+        document.getElementById("savedProjectsList").addEventListener("click", async (e) => {
+          const loadId = e.target.dataset.projLoad;
+          const delId = e.target.dataset.projDel;
+          if (loadId) {
+            const proj = AppState.projects.find(p => p.id === loadId);
+            if (proj) {
+              document.getElementById("coderProjectName").value = proj.projectName;
+              document.getElementById("coderFileName").value = proj.fileName;
+              document.getElementById("coderLangSelect").value = proj.language;
+              document.getElementById("coderPromptInput").value = proj.prompt;
+              AppState.lastCoderOutput = proj.output;
+              document.getElementById("coderOutputContainer").innerHTML = SecurityUtils.renderSafeMarkdown(proj.output);
+              this.navigate("coder");
+            }
+          } else if (delId) {
+            const ok = await this.confirmDialog({
+              title: "Delete Project",
+              body: "શું તમે આ સેવ કરેલ કોડ પ્રોજેક્ટ કાઢી નાખવા માંગો છો?",
+              okText: "Delete"
+            });
+            if (ok) {
+              AppState.projects = AppState.projects.filter(p => p.id !== delId);
+              await StorageService.saveData("projects", AppState.projects);
+              this.renderFiles();
+              this.updateDashboardStatus();
+            }
+          }
+        });
+
+        const exportAllJson = () => {
+          const exportPayload = {
+            app: "VISHNU AI",
+            exportedAt: new Date().toISOString(),
+            sessions: AppState.sessions,
+            projects: AppState.projects,
+            automations: AppState.automations
+          };
+          const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `vishnu-ai-backup-${Date.now()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+
+        document.getElementById("btnExportAllJson").addEventListener("click", exportAllJson);
+        document.getElementById("btnSettingsExport").addEventListener("click", exportAllJson);
+
+        document.getElementById("inputImportJson").addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed.sessions)) AppState.sessions = parsed.sessions;
+            if (Array.isArray(parsed.projects)) AppState.projects = parsed.projects;
+            if (Array.isArray(parsed.automations)) AppState.automations = parsed.automations;
+            await StorageService.saveData("sessions", AppState.sessions);
+            await StorageService.saveData("projects", AppState.projects);
+            await StorageService.saveData("automations", AppState.automations);
+            this.renderChatMessages();
+            this.renderFiles();
+            this.renderAutomations();
+            this.updateDashboardStatus();
+            this.toast("JSON બેકઅપ સફળતાપૂર્વક ઇમ્પોર્ટ થયો.");
+          } catch {
+            this.toast("અમાન્ય JSON ફાઇલ.");
+          }
+          e.target.value = "";
+        });
+
+        // Activity log clear
+        document.getElementById("btnClearActivityLog").addEventListener("click", async () => {
+          AppState.activityLog = [];
+          await StorageService.saveData("activityLog", []);
+          this.renderActivityLog();
+        });
+
+        // Settings events
+        document.getElementById("btnToggleKeyMask").addEventListener("click", (e) => {
+          const inp = document.getElementById("settingApiKey");
+          const isPwd = inp.type === "password";
+          inp.type = isPwd ? "text" : "password";
+          e.target.textContent = isPwd ? "Hide" : "Show";
+        });
+
+        document.getElementById("btnSaveApiSettings").addEventListener("click", () => {
+          const key = document.getElementById("settingApiKey").value.trim();
+          const persist = document.getElementById("settingPersistKey").checked;
+          const baseUrl = document.getElementById("settingBaseUrl").value.trim() || "https://generativelanguage.googleapis.com/v1beta";
+          const model = document.getElementById("settingModelSelect").value;
+
+          AppState.settings.apiKey = key;
+          AppState.settings.persistKey = persist;
+          AppState.settings.baseUrl = baseUrl;
+          AppState.settings.model = model;
+
+          StorageService.saveSetting("persistKey", persist);
+          StorageService.saveSetting("baseUrl", baseUrl);
+          StorageService.saveSetting("model", model);
+          if (persist) {
+            StorageService.saveSetting("apiKey", key);
+          } else {
+            StorageService.saveSetting("apiKey", "");
+          }
+
+          this.updateDashboardStatus();
+          this.toast("API Settings સેવ થયા.");
+        });
+
+        document.getElementById("btnTestApi").addEventListener("click", async () => {
+          const resEl = document.getElementById("apiTestResultText");
+          resEl.textContent = "⏳ Testing Gemini API connection...";
+          try {
+            const reply = await GeminiService.testConnection();
+            resEl.textContent = `✅ Connection Successful! Response: ${reply}`;
+            this.toast("Gemini API કનેક્શન સફળ!");
+          } catch (err) {
+            resEl.textContent = `❌ ${err.message}`;
+            this.toast("API ટેસ્ટ નિષ્ફળ ગયો.");
+          }
+        });
+
+        document.getElementById("btnFetchModels").addEventListener("click", async () => {
+          const resEl = document.getElementById("apiTestResultText");
+          resEl.textContent = "⏳ Fetching supported models...";
+          try {
+            const models = await GeminiService.listSupportedModels();
+            if (!models.length) {
+              resEl.textContent = "No generateContent models returned.";
+              return;
+            }
+            const sel = document.getElementById("settingModelSelect");
+            sel.innerHTML = models.map(m => `<option value="${SecurityUtils.escapeHtml(m)}">${SecurityUtils.escapeHtml(m)}</option>`).join("");
+            AppState.settings.model = sel.value;
+            StorageService.saveSetting("model", sel.value);
+            this.updateDashboardStatus();
+            resEl.textContent = `✅ Loaded ${models.length} supported models.`;
+          } catch (err) {
+            resEl.textContent = `❌ ${err.message}`;
+          }
+        });
+
+        document.getElementById("settingLang").addEventListener("change", (e) => {
+          AppState.settings.language = e.target.value;
+          StorageService.saveSetting("language", e.target.value);
+          this.applyLanguage(e.target.value);
+        });
+
+        document.getElementById("settingTheme").addEventListener("change", (e) => {
+          AppState.settings.theme = e.target.value;
+          StorageService.saveSetting("theme", e.target.value);
+          this.applyTheme(e.target.value);
+        });
+
+        document.getElementById("settingDefaultRoute").addEventListener("change", (e) => {
+          AppState.settings.defaultRoute = e.target.value;
+          StorageService.saveSetting("defaultRoute", e.target.value);
+          document.getElementById("routeOverrideSelect").value = e.target.value;
+          this.updateRouteBadge();
+        });
+
+        document.getElementById("settingResponseStyle").addEventListener("change", (e) => {
+          AppState.settings.responseStyle = e.target.value;
+          StorageService.saveSetting("responseStyle", e.target.value);
+        });
+
+        document.getElementById("settingAutoTts").addEventListener("change", (e) => {
+          AppState.settings.autoTts = e.target.checked;
+          StorageService.saveSetting("autoTts", e.target.checked);
+        });
+
+        document.getElementById("btnClearAllData").addEventListener("click", async () => {
+          const ok = await this.confirmDialog({
+            title: "Clear All Local Data",
+            body: "આ ક્રિયા તમારી બધી વાતચીત, પ્રોજેક્ટ્સ, ઓટોમેશન પ્લાન અને સેવ કરેલ સેટિંગ્સ કાયમ માટે કાઢી નાખશે. આગળ વધવું છે?",
+            okText: "Delete Everything"
+          });
+          if (!ok) return;
+          await StorageService.clearAll();
+          location.reload();
+        });
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 10: BOOTSTRAP APPLICATION
+       ========================================================================== */
+    async function bootstrapApp() {
+      await StorageService.init();
+
+      // Load saved settings
+      AppState.settings.persistKey = StorageService.loadSetting("persistKey", false);
+      AppState.settings.apiKey = AppState.settings.persistKey ? StorageService.loadSetting("apiKey", "") : "";
+      AppState.settings.baseUrl = StorageService.loadSetting("baseUrl", "https://generativelanguage.googleapis.com/v1beta");
+      AppState.settings.model = StorageService.loadSetting("model", "gemini-2.5-flash");
+      AppState.settings.language = StorageService.loadSetting("language", "gu");
+      AppState.settings.theme = StorageService.loadSetting("theme", "dark");
+      AppState.settings.defaultRoute = StorageService.loadSetting("defaultRoute", "AUTO");
+      AppState.settings.responseStyle = StorageService.loadSetting("responseStyle", "balanced");
+      AppState.settings.autoTts = StorageService.loadSetting("autoTts", false);
+      AppState.settings.telegramWebhookUrl = StorageService.loadSetting("telegramWebhookUrl", "");
+
+      // Populate Settings UI
+      document.getElementById("settingApiKey").value = AppState.settings.apiKey;
+      document.getElementById("settingPersistKey").checked = AppState.settings.persistKey;
+      document.getElementById("settingBaseUrl").value = AppState.settings.baseUrl;
+      document.getElementById("settingModelSelect").value = AppState.settings.model;
+      document.getElementById("settingLang").value = AppState.settings.language;
+      document.getElementById("settingTheme").value = AppState.settings.theme;
+      document.getElementById("settingDefaultRoute").value = AppState.settings.defaultRoute;
+      document.getElementById("settingResponseStyle").value = AppState.settings.responseStyle;
+      document.getElementById("settingAutoTts").checked = AppState.settings.autoTts;
+      document.getElementById("routeOverrideSelect").value = AppState.settings.defaultRoute;
+
+      if (AppState.settings.telegramWebhookUrl) {
+        const badge = document.getElementById("permTelegramBadge");
+        badge.className = "badge badge-success";
+        badge.textContent = "Webhook Configured";
+      }
+
+      // Load stored data
+      AppState.sessions = await StorageService.loadData("sessions", []);
+      AppState.projects = await StorageService.loadData("projects", []);
+      AppState.automations = await StorageService.loadData("automations", []);
+      AppState.automationHistory = await StorageService.loadData("automationHistory", []);
+      AppState.activityLog = await StorageService.loadData("activityLog", []);
+
+      if (AppState.sessions.length) {
+        AppState.activeSessionId = AppState.sessions[0].id;
+      }
+
+      // Initialize UI & Services
+      UIController.applyTheme(AppState.settings.theme);
+      UIController.applyLanguage(AppState.settings.language);
+      UIController.updateRouteBadge();
+      UIController.bindEvents();
+      UIController.renderChatMessages();
+      UIController.renderAutomations();
+      UIController.renderFiles();
+      UIController.renderActivityLog();
+      UIController.updateDashboardStatus();
+      UIController.updateMicPermissionStatus();
+      VoiceService.init();
+
+      // Live Date/Time Clock
+      const tickClock = () => {
+        document.getElementById("liveDateTime").textContent = new Date().toLocaleString();
+      };
+      tickClock();
+      setInterval(tickClock, 1000);
+    }
+
+    window.addEventListener("DOMContentLoaded", bootstrapApp);
+  </script>
+</body>
+</html>
