@@ -82,15 +82,32 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Force Unified Kotlin Version via gradle.properties
+      - name: Inject Robust Kotlin Resolution Strategy
         run: |
-          PROP_FILE="android/gradle.properties"
-          if [ -f "$PROP_FILE" ]; then
-            echo "Configuring Kotlin version in gradle.properties..."
-            echo "kotlinVersion=1.8.22" >> "$PROP_FILE"
-          else
-            echo "kotlinVersion=1.8.22" > "$PROP_FILE"
-          fi
+          python3 -c "
+          gradle_path = 'android/build.gradle'
+          with open(gradle_path, 'r') as f:
+              content = f.read()
+          
+          snippet = '''
+          subprojects {
+              configurations.all {
+                  resolutionStrategy {
+                      force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-common:1.8.22'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+                  }
+              }
+          }
+          '''
+          if 'kotlin-stdlib:1.8.22' not in content:
+              with open(gradle_path, 'a') as f:
+                  f.write(snippet)
+              print('Successfully injected Kotlin resolution strategy.')
+          else:
+              print('Resolution strategy already present.')
+          "
 
       - name: Build Debug APK with Gradle
         run: |
