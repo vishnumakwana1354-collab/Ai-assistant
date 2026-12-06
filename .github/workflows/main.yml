@@ -82,11 +82,31 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Fix Kotlin Classpath Conflicts in App Gradle
+        run: |
+          APP_GRADLE="android/app/build.gradle"
+          if [ -f "$APP_GRADLE" ]; then
+            echo "Injecting resolution strategy into app/build.gradle..."
+            echo "" >> "$APP_GRADLE"
+            echo "configurations.all {" >> "$APP_GRADLE"
+            echo "    resolutionStrategy {" >> "$APP_GRADLE"
+            echo "        force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'"
+            echo "        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'"
+            echo "        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'"
+            echo "        eachDependency { details ->"
+            echo "            if (details.requested.group == 'org.jetbrains.kotlin') {"
+            echo "                details.useVersion '1.8.22'"
+            echo "            }"
+            echo "        }"
+            echo "    }"
+            echo "}" >> "$APP_GRADLE"
+          fi
+
       - name: Build Debug APK with Gradle
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug -PkotlinVersion=1.8.22
+          ./gradlew assembleDebug
 
       - name: Verify APK Size & Output
         run: |
