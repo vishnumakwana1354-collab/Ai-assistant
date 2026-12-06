@@ -82,32 +82,11 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Fix Kotlin Stdlib Version Conflict in Gradle
-        run: |
-          BUILD_GRADLE="android/build.gradle"
-          if [ -f "$BUILD_GRADLE" ]; then
-            echo "Injecting Kotlin conflict resolution strategy into build.gradle..."
-            echo "" >> "$BUILD_GRADLE"
-            echo "allprojects {" >> "$BUILD_GRADLE"
-            echo "    configurations.all {" >> "$BUILD_GRADLE"
-            echo "        resolutionStrategy {" >> "$BUILD_GRADLE"
-            echo "            force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'"
-            echo "            force 'org.jetbrains.kotlin:kotlin-stdlib-common:1.8.22'"
-            echo "            eachDependency { details ->"
-            echo "                if (details.requested.group == 'org.jetbrains.kotlin' && details.requested.name == 'kotlin-stdlib-jdk8') {"
-            echo "                    details.useVersion '1.8.22'"
-            echo "                }"
-            echo "            }"
-            echo "        }"
-            echo "    }"
-            echo "}" >> "$BUILD_GRADLE"
-          fi
-
       - name: Build Debug APK with Gradle
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug -PkotlinVersion=1.8.22
 
       - name: Verify APK Size & Output
         run: |
