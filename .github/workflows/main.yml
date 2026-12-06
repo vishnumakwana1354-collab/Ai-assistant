@@ -47,8 +47,12 @@ jobs:
           mkdir -p www
           if [ -f "index.html" ]; then
             cp index.html www/index.html
+          elif [ -f ".github/workflows/index.html" ]; then
+            echo "Moving index.html from workflows folder to root..."
+            cp .github/workflows/index.html www/index.html
+            cp .github/workflows/index.html index.html
           else
-            echo "ERROR: index.html not found in repository root."
+            echo "ERROR: index.html not found anywhere in the repository root."
             exit 1
           fi
 
