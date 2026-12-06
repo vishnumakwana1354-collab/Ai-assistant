@@ -1,66 +1,103 @@
 name: VISHNU AI - Android APK Auto Build (Capacitor)
-​on:
-workflow_dispatch:
-push:
-branches:
-- main
-- master
-​jobs:
-build-vishnu-ai-apk:
-runs-on: ubuntu-22.04
-timeout-minutes: 45
-​steps:
-- name: Checkout Repository
-uses: actions/checkout@v4
-​- name: Set up Node.js 20
-uses: actions/setup-node@v4
-with:
-node-version: '20'
-​- name: Set up Java 17 (JDK)
-uses: actions/setup-java@v4
-with:
-distribution: 'temurin'
-java-version: '17'
-​- name: Setup Android SDK
-uses: android-actions/setup-android@v3
-​- name: Prepare Web Assets (www/index.html)
-run: |
-mkdir -p www
-if [ -f "index.html" ]; then
-cp index.html www/index.html
-else
-echo "ERROR: index.html not found in repository root."
-exit 1
-fi
-​- name: Initialize Capacitor Android Project
-run: |
-npm init -y
-npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap init "VISHNU AI" "com.jgv.vishnuassistant" --web-dir=www
-npx cap add android
-​- name: Configure Android Permissions (Minimal & Least-Privilege)
-run: |
-MANIFEST="android/app/src/main/AndroidManifest.xml"
-# Ensure INTERNET and RECORD_AUDIO (for Voice Assistant) are declared cleanly
-sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />|' "$MANIFEST"
-npx cap sync android
-​- name: Build Debug APK with Gradle
-run: |
-cd android
-chmod +x gradlew
-./gradlew assembleDebug
-​- name: Verify APK Size & Output
-run: |
-APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
-if [ -f "$APK_PATH" ]; then
-ls -lh "$APK_PATH"
-else
-echo "APK build failed: app-debug.apk not found."
-exit 1
-fi
-​- name: Upload VISHNU AI Debug APK Artifact
-uses: actions/upload-artifact@v4
-with:
-name: VISHNU-AI-Debug-APK
-path: android/app/build/outputs/apk/debug/app-debug.apk
-retention-days: 14
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-vishnu-ai-apk:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 17 (JDK)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Gradle Packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/**/*.gradle') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Prepare Web Assets (www/index.html)
+        run: |
+          mkdir -p www
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          else
+            echo "ERROR: index.html not found in repository root."
+            exit 1
+          fi
+
+      - name: Initialize or Install Capacitor Project
+        run: |
+          if [ ! -f "package.json" ]; then
+            echo "package.json not found. Initializing new project..."
+            npm init -y
+            npm install @capacitor/core @capacitor/cli @capacitor/android
+            npx cap init "VISHNU AI" "com.jgv.vishnuassistant" --web-dir=www
+          else
+            echo "package.json found. Installing dependencies..."
+            npm install
+            # Ensure capacitor packages are installed even if package.json existed
+            npm install @capacitor/core @capacitor/cli @capacitor/android --save
+          fi
+
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Configure Android Permissions (Minimal & Least-Privilege)
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            # Ensure INTERNET, RECORD_AUDIO, and POST_NOTIFICATIONS are declared cleanly
+            sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />|' "$MANIFEST"
+          else
+            echo "WARNING: AndroidManifest.xml not found yet, skipping permission injection."
+          fi
+          npx cap sync android
+
+      - name: Build Debug APK with Gradle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Verify APK Size & Output
+        run: |
+          APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ -f "$APK_PATH" ]; then
+            ls -lh "$APK_PATH"
+          else
+            echo "APK build failed: app-debug.apk not found."
+            exit 1
+          fi
+
+      - name: Upload VISHNU AI Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VISHNU-AI-Debug-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
